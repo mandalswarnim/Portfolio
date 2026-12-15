@@ -112,6 +112,7 @@ export const projects: Project[] = [
       src: "/home/staffscout.jpg",
       url: "staffscout.swarnimmandal.me",
       alt: "StaffScout landing page with the iMessage agent and venue dashboard",
+      note: "Sample data",
     },
   },
 ];

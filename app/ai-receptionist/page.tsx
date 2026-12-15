@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import BookingButton from "@/components/BookingButton";
 import FadeIn from "@/components/animations/FadeIn";
 import TextReveal from "@/components/animations/TextReveal";
@@ -24,7 +25,7 @@ import EnquiryForm from "@/components/aireception/EnquiryForm";
 import LoopVideo from "@/components/aireception/LoopVideo";
 import TryMe from "@/components/aireception/TryMe";
 import PlanButton from "@/components/aireception/PlanButton";
-import { CONTACT_EMAIL, RECEPTIONIST_SETUP_FEE, RECEPTIONIST_TIERS, SAMPLE_CALL_AUDIO, SITE_URL } from "@/lib/site";
+import { RECEPTIONIST_SETUP_FEE, RECEPTIONIST_TIERS, SAMPLE_CALL_AUDIO, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "AI Receptionist — 24/7 Call Answering & Booking Capture" },
@@ -38,8 +39,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-const EMAIL_HREF = `mailto:${CONTACT_EMAIL}?subject=AI%20Receptionist%20enquiry&body=Hi%20Swarnim%2C%20I%27d%20like%20to%20add%20the%20AI%20Receptionist%20to%20my%20business.`;
 
 const scenes = [
   {
@@ -593,12 +592,12 @@ export default function AiReceptionistPage() {
                     >
                       {tier.perMinute === null ? `Get ${tier.name} pricing` : `Choose ${tier.name}`}
                     </PlanButton>
-                    <a
-                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${tier.name} AI Receptionist — per-minute rate`)}`}
+                    <Link
+                      href="/contact"
                       className={`block text-center text-xs underline-offset-4 hover:underline ${tier.featured ? "text-white/55" : "text-subtle"}`}
                     >
-                      or email me about {tier.name}
-                    </a>
+                      or ask me a question
+                    </Link>
                   </div>
                 </div>
               </StaggerItem>
@@ -652,9 +651,9 @@ export default function AiReceptionistPage() {
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <BookingButton source="ai-receptionist-footer" label="Book a demo call" className={btnOutlineLight} />
-                  <a href={EMAIL_HREF} className={btnAccent}>
-                    {CONTACT_EMAIL} {arrow}
-                  </a>
+                  <Link href="/contact" className={btnOutlineLight}>
+                    Other questions? {arrow}
+                  </Link>
                 </div>
               </FadeIn>
             </div>

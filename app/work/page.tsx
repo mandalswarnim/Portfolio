@@ -5,7 +5,7 @@ import StaggerContainer from "@/components/animations/StaggerContainer";
 import StaggerItem from "@/components/animations/StaggerItem";
 import Chapters from "@/components/home/Chapters";
 import Reveal from "@/components/home/Reveal";
-import SmartLink from "@/components/SmartLink";
+import TrackedLink from "@/components/TrackedLink";
 import {
   arrow,
   BLUE,
@@ -79,14 +79,37 @@ export default function Work() {
                   </div>
                   <div className="flex flex-wrap gap-3">
                     {p.demo && (
-                      <SmartLink href={p.demo} className={btnAccent}>
+                      <TrackedLink
+                        href={p.demo}
+                        product={p.title}
+                        placement="work-featured"
+                        target="demo"
+                        className={btnAccent}
+                      >
                         Try it {arrow}
-                      </SmartLink>
+                      </TrackedLink>
+                    )}
+                    {p.post && (
+                      <TrackedLink
+                        href={p.post}
+                        product={p.title}
+                        placement="work-featured"
+                        target="story"
+                        className={btnOutlineLight}
+                      >
+                        Read the story
+                      </TrackedLink>
                     )}
                     {p.link && (
-                      <SmartLink href={p.link} className={btnOutlineLight}>
+                      <TrackedLink
+                        href={p.link}
+                        product={p.title}
+                        placement="work-featured"
+                        target="code"
+                        className={btnOutlineLight}
+                      >
                         View on GitHub ↗
-                      </SmartLink>
+                      </TrackedLink>
                     )}
                   </div>
                 </FadeIn>
@@ -99,6 +122,11 @@ export default function Work() {
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="ml-3 truncate font-mono text-[11px] text-white/50">{p.screen!.url}</span>
+                    {p.screen!.note && (
+                      <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                        {p.screen!.note}
+                      </span>
+                    )}
                   </div>
                   <div className="relative aspect-[16/10]">
                     <Image
@@ -156,28 +184,37 @@ export default function Work() {
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
                     {project.demo && (
-                      <SmartLink
+                      <TrackedLink
+                        product={project.title}
+                        placement="work-more"
+                        target="demo"
                         href={project.demo}
                         className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-charcoal transition-transform duration-300 hover:-translate-y-0.5"
                       >
-                        Try me {arrow}
-                      </SmartLink>
+                        Try it {arrow}
+                      </TrackedLink>
                     )}
                     {project.post && (
-                      <SmartLink
+                      <TrackedLink
+                        product={project.title}
+                        placement="work-more"
+                        target="story"
                         href={project.post}
                         className="group inline-flex items-center gap-1.5 rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5"
                       >
                         Read the story {arrow}
-                      </SmartLink>
+                      </TrackedLink>
                     )}
                     {project.link && (
-                      <SmartLink
+                      <TrackedLink
+                        product={project.title}
+                        placement="work-more"
+                        target="code"
                         href={project.link}
                         className="text-sm font-semibold text-charcoal transition-colors hover:text-primary"
                       >
                         View on GitHub ↗
-                      </SmartLink>
+                      </TrackedLink>
                     )}
                   </div>
                 </div>

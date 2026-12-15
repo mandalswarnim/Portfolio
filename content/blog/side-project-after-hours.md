@@ -5,6 +5,7 @@ excerpt: "An evening at Side Project: After Hours in Murasaki Coffee: two hours,
 category: Events
 cover: /blog/side-project-after-hours/lie.jpg
 coverAlt: "The Model 7 Polygraph console stamping LIE over four scrolling pen traces"
+project: MacBook Lie Detector
 ---
 
 On a Wednesday in November I spent the evening in a coffee shop by Tower Bridge turning my laptop into a polygraph. Then I strapped strangers to it. Well, I asked them to rest their wrists on it, which is close enough.

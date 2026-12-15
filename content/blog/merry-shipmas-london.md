@@ -5,6 +5,7 @@ excerpt: "A Saturday at Merry Shipmas London, the nerdiest Christmas hackathon, 
 category: Events
 cover: /blog/merry-shipmas-london/pitch.jpg
 coverAlt: "Me presenting StaffScout with my laptop in front of an Imperial College Digital Foundry banner"
+project: StaffScout
 ---
 
 Last Saturday I spent the day at Imperial College's White City campus building something for my own day job. I came home with a working product and a really good day behind me.

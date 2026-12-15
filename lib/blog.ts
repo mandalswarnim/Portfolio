@@ -11,7 +11,8 @@ export const BLOG_ENABLED = true;
 
 // Posts live as markdown files in content/blog/. The filename is the slug.
 // Frontmatter carries title, date, excerpt, category and an optional cover
-// image (`cover` path under public/, `coverAlt`) for the index card; readTime is derived
+// image (`cover` path under public/, `coverAlt`) for the index card, plus an optional
+// `project` (a title from lib/projects.ts) shown as a card at the end of the post; readTime is derived
 // from the body. Server-side only — this module touches the filesystem, so it
 // must never be imported into a "use client" component.
 const POSTS_DIR = path.join(process.cwd(), "content", "blog");
@@ -28,6 +29,7 @@ export interface BlogPost {
   readTime: string;
   cover?: string;
   coverAlt?: string;
+  project?: string;
 }
 
 /**
@@ -76,6 +78,7 @@ function readPost(filename: string): BlogPost {
     category: String(data.category ?? "Uncategorised"),
     readTime: estimateReadTime(content),
     ...(data.cover && { cover: String(data.cover), coverAlt: String(data.coverAlt ?? "") }),
+    ...(data.project && { project: String(data.project) }),
   };
 }
 

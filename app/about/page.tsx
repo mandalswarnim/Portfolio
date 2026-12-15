@@ -15,7 +15,7 @@ import {
   PageHero,
   SectionHead,
 } from "@/components/PageSections";
-import { CONTACT_EMAIL, CV_DOWNLOAD_NAME, CV_PATH, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { CV_DOWNLOAD_NAME, CV_PATH, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -163,7 +163,7 @@ const SKILL_TONES = [
 const facts = [
   { label: "Location", value: "London, United Kingdom" },
   { label: "Education", value: "MSc Software Engineering, UWL — Distinction" },
-  { label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+  { label: "Contact", value: "Send me a message", href: "/contact" },
   { label: "GitHub", value: "mandalswarnim", href: GITHUB_URL },
   { label: "LinkedIn", value: "swarnim-mandal", href: LINKEDIN_URL },
   ...(CV_PATH ? [{ label: "CV", value: "Download PDF", href: CV_PATH }] : []),

@@ -7,7 +7,7 @@ import FadeIn from "@/components/animations/FadeIn";
 import StaggerContainer from "@/components/animations/StaggerContainer";
 import StaggerItem from "@/components/animations/StaggerItem";
 import Chapters from "@/components/home/Chapters";
-import { arrow, cardLift, CREAM, CtaBand, display, PageHero } from "@/components/PageSections";
+import { arrow, btnOutlineDark, cardLift, CREAM, CtaBand, display, PageHero } from "@/components/PageSections";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -28,7 +28,11 @@ export default function Blog() {
         eyebrow={`Blog · ${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
         lines={["Notes from", "the build"]}
         lead="Stories from hack nights and side projects: what I made, what broke, and what I learned along the way."
-      />
+      >
+        <a href="/blog/feed.xml" className={btnOutlineDark}>
+          RSS feed <span aria-hidden>↗</span>
+        </a>
+      </PageHero>
 
       <section data-bg={CREAM} className="pb-28">
         <div className="mx-auto max-w-6xl px-6">

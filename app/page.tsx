@@ -9,7 +9,7 @@ import Chapters from "@/components/home/Chapters";
 import ExpertiseRail from "@/components/home/ExpertiseRail";
 import Reveal from "@/components/home/Reveal";
 import TravelCard from "@/components/home/TravelCard";
-import SmartLink from "@/components/SmartLink";
+import TrackedLink from "@/components/TrackedLink";
 import { homeProjects } from "@/lib/projects";
 import {
   arrow,
@@ -22,7 +22,7 @@ import {
   CREAM,
   LIME,
 } from "@/components/PageSections";
-import { CONTACT_EMAIL, CV_DOWNLOAD_NAME, CV_PATH } from "@/lib/site";
+import { CV_DOWNLOAD_NAME, CV_PATH } from "@/lib/site";
 
 const expertise = [
   {
@@ -97,7 +97,8 @@ export default function Home() {
               <p className="mb-10 max-w-[480px] text-lg leading-relaxed text-muted">
                 AI / software engineer with an MSc in Software Engineering (Distinction) from the University of West
                 London, and a year of commercial React and Django work for a US healthcare client. Lately: a real-time
-                AI phone receptionist and a deep-learning predictive-maintenance system for UAV fleets.
+                AI phone receptionist, StaffScout (an iMessage sales agent for staffing agencies) and a deep-learning
+                predictive-maintenance system for UAV fleets.
               </p>
             </FadeIn>
 
@@ -152,14 +153,37 @@ export default function Home() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {p.demo && (
-                    <SmartLink href={p.demo} className={btnAccent}>
+                    <TrackedLink
+                      href={p.demo}
+                      product={p.title}
+                      placement="home-featured"
+                      target="demo"
+                      className={btnAccent}
+                    >
                       Try it {arrow}
-                    </SmartLink>
+                    </TrackedLink>
+                  )}
+                  {p.post && (
+                    <TrackedLink
+                      href={p.post}
+                      product={p.title}
+                      placement="home-featured"
+                      target="story"
+                      className={btnOutlineLight}
+                    >
+                      Read the story
+                    </TrackedLink>
                   )}
                   {p.link && (
-                    <SmartLink href={p.link} className={btnOutlineLight}>
+                    <TrackedLink
+                      href={p.link}
+                      product={p.title}
+                      placement="home-featured"
+                      target="code"
+                      className={btnOutlineLight}
+                    >
                       View on GitHub ↗
-                    </SmartLink>
+                    </TrackedLink>
                   )}
                 </div>
               </FadeIn>
@@ -173,6 +197,11 @@ export default function Home() {
                     sizes="100vw"
                     className="object-cover object-top"
                   />
+                  {p.screen!.note && (
+                    <span className="absolute right-3 top-3 rounded-full bg-charcoal/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                      {p.screen!.note}
+                    </span>
+                  )}
                 </div>
               </div>
             </section>
@@ -227,20 +256,37 @@ export default function Home() {
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
                     {project.demo && (
-                      <SmartLink
+                      <TrackedLink
                         href={project.demo}
+                        product={project.title}
+                        placement="home-more"
+                        target="demo"
                         className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-charcoal transition-transform duration-300 hover:-translate-y-0.5"
                       >
-                        Try me {arrow}
-                      </SmartLink>
+                        Try it {arrow}
+                      </TrackedLink>
+                    )}
+                    {project.post && (
+                      <TrackedLink
+                        href={project.post}
+                        product={project.title}
+                        placement="home-more"
+                        target="story"
+                        className="text-sm font-semibold text-charcoal transition-colors hover:text-primary"
+                      >
+                        Read the story
+                      </TrackedLink>
                     )}
                     {project.link && (
-                      <SmartLink
+                      <TrackedLink
                         href={project.link}
+                        product={project.title}
+                        placement="home-more"
+                        target="code"
                         className="text-sm font-semibold text-charcoal transition-colors hover:text-primary"
                       >
                         View on GitHub ↗
-                      </SmartLink>
+                      </TrackedLink>
                     )}
                   </div>
                 </div>
@@ -286,9 +332,9 @@ export default function Home() {
               receptionist.
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href={`mailto:${CONTACT_EMAIL}`} className={btnAccent}>
-                {CONTACT_EMAIL} {arrow}
-              </a>
+              <Link href="/contact" className={btnAccent}>
+                Get in touch {arrow}
+              </Link>
               <Link href="/about" className={btnOutlineLight}>
                 About me
               </Link>

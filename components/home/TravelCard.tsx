@@ -12,7 +12,7 @@ import { useChapter } from "@/components/home/Chapters";
  * for every chapter.
  */
 
-export type Screen = { src: string; url: string; alt: string };
+export type Screen = { src: string; url: string; alt: string; note?: string }; // note: small tag in the URL bar, e.g. "Sample data"
 
 const PLATES: [string, string][] = [
   ["#2D5FA3", "#C9F27A"],
@@ -89,6 +89,11 @@ export default function TravelCard({ screens }: { screens: Screen[] }) {
               <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
               <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">{s.url}</span>
+              {s.note && (
+                <span className="ml-auto shrink-0 rounded-full bg-charcoal/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-charcoal/60">
+                  {s.note}
+                </span>
+              )}
             </div>
             <div className="relative aspect-[16/10]">
               <Image src={s.src} alt={s.alt} fill sizes="560px" className="object-cover object-top" />

@@ -6,7 +6,10 @@ import YouTubeEmbed from "@/components/blog/YouTubeEmbed";
 import FadeIn from "@/components/animations/FadeIn";
 import TextReveal from "@/components/animations/TextReveal";
 import Chapters from "@/components/home/Chapters";
-import { CREAM, CtaBand, display, Eyebrow } from "@/components/PageSections";
+import TrackedLink from "@/components/TrackedLink";
+import { arrow, btnAccent, btnOutlineLight, CREAM, CtaBand, display, Eyebrow } from "@/components/PageSections";
+import { projects } from "@/lib/projects";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
   if (!BLOG_ENABLED) return [];
@@ -37,9 +40,30 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   if (!post) notFound();
 
   const date = new Date(post.date).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
+  const project = post.project ? projects.find((p) => p.title === post.project) : undefined;
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const author = { "@type": "Person", name: "Swarnim Mandal", url: SITE_URL };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.date,
+    dateModified: post.date,
+    url,
+    mainEntityOfPage: url,
+    ...(post.cover && { image: `${SITE_URL}${post.cover}` }),
+    articleSection: post.category,
+    author,
+    publisher: author,
+  };
 
   return (
     <Chapters initial={CREAM}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <article data-bg={CREAM} className="pb-28 pt-12 md:pt-16">
         <div className="mx-auto max-w-3xl px-6">
           <FadeIn>
@@ -74,6 +98,42 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               )}
             </div>
           </FadeIn>
+
+          {project && (
+            <FadeIn>
+              <aside className="mt-16 rounded-[2rem] bg-charcoal p-8 text-white md:p-10">
+                <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                  The project · {project.category}
+                </p>
+                <h2 className={`mb-4 ${display} text-3xl`}>{project.title}</h2>
+                <p className="mb-8 leading-relaxed text-white/70">{project.homeDesc ?? project.desc}</p>
+                <div className="flex flex-wrap gap-3">
+                  {project.demo && (
+                    <TrackedLink
+                      href={project.demo}
+                      product={project.title}
+                      placement="blog-post"
+                      target="demo"
+                      className={btnAccent}
+                    >
+                      Try {project.title} {arrow}
+                    </TrackedLink>
+                  )}
+                  {project.link && (
+                    <TrackedLink
+                      href={project.link}
+                      product={project.title}
+                      placement="blog-post"
+                      target="code"
+                      className={btnOutlineLight}
+                    >
+                      View on GitHub ↗
+                    </TrackedLink>
+                  )}
+                </div>
+              </aside>
+            </FadeIn>
+          )}
         </div>
       </article>
 

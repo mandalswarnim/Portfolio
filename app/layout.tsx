@@ -6,7 +6,8 @@ import Footer from "@/components/Footer";
 import MotionProvider from "@/components/animations/MotionProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
+import { BLOG_ENABLED } from "@/lib/blog";
+import { GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -31,7 +32,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Swarnim Mandal — AI / Software Engineer", template: "%s — Swarnim Mandal" },
   // Resolved against each route's own path.
-  alternates: { canonical: "./" },
+  alternates: {
+    canonical: "./",
+    ...(BLOG_ENABLED && {
+      types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: "Swarnim Mandal — Blog" }] },
+    }),
+  },
   description:
     "AI / software engineer in London building AI products that run in production: voice agents, predictive models and full-stack apps. MSc Software Engineering (Distinction), University of West London.",
   keywords:
@@ -53,7 +59,6 @@ const personJsonLd = {
   "@type": "Person",
   name: "Swarnim Mandal",
   url: SITE_URL,
-  email: `mailto:${CONTACT_EMAIL}`,
   jobTitle: "AI / Software Engineer",
   address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "University of West London" },
