@@ -54,3 +54,6 @@ content/blog/.obsidian/
 
 # personal reference photos (Higgsfield inputs)
 /reference photos/
+
+# private Claude Code project instructions (kept local)
+/CLAUDE.md
