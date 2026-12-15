@@ -96,6 +96,24 @@ export const projects: Project[] = [
     link: "https://github.com/mandalswarnim/lie-detector",
     post: "/blog/side-project-after-hours",
   },
+  {
+    category: "AI Agents",
+    title: "StaffScout",
+    desc: 'An iMessage sales agent for small hospitality and security staffing agencies. Text it "hotels hiring chefs" and it reads new London job ads, ranks the venues hiring right now by urgency, and drafts the first outreach message — all from the phone you already have. Built solo in a day at Merry Shipmas London, now live with a 14-day free trial.',
+    homeDesc:
+      "An iMessage agent that finds the London hospitality and security venues hiring this week, ranks them by urgency and drafts the first pitch. Built solo at Merry Shipmas London and now live as a product.",
+    result:
+      "Built solo in one day at Merry Shipmas London; pitches drafted in 1.6s on Nebius (Qwen3-30B). Live with a 14-day free trial, then £49/month for up to five people.",
+    tech: ["TypeScript", "Linq", "Nebius"],
+    link: "https://github.com/mandalswarnim/staffscout",
+    demo: "https://staffscout.swarnimmandal.me",
+    post: "/blog/merry-shipmas-london",
+    screen: {
+      src: "/home/staffscout.jpg",
+      url: "staffscout.swarnimmandal.me",
+      alt: "StaffScout landing page with the iMessage agent and venue dashboard",
+    },
+  },
 ];
 
 /** The homepage selection, with its shorter wording applied. */
