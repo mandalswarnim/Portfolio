@@ -20,14 +20,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = BLOG_ENABLED ? getPostBySlug(slug) : undefined;
-  if (!post) return { title: "Post Not Found" };
+  if (!post) return { title: "Post Not Found", alternates: { canonical: null } };
   return {
-    title: post.title,
+    // Post titles are long; the " — Swarnim Mandal" suffix would push them past what search shows.
+    title: { absolute: post.title },
     description: post.excerpt,
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt,
+      url: `/blog/${post.slug}`,
+      siteName: "Swarnim Mandal",
+      locale: "en_GB",
       publishedTime: post.date,
       ...(post.cover && { images: [{ url: post.cover, alt: post.coverAlt }] }),
     },
@@ -42,7 +46,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const date = new Date(post.date).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
   const project = post.project ? projects.find((p) => p.title === post.project) : undefined;
   const url = `${SITE_URL}/blog/${post.slug}`;
-  const author = { "@type": "Person", name: "Swarnim Mandal", url: SITE_URL };
+  const author = { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Swarnim Mandal", url: SITE_URL };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",

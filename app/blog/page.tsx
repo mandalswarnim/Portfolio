@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,10 +10,11 @@ import StaggerItem from "@/components/animations/StaggerItem";
 import Chapters from "@/components/home/Chapters";
 import { arrow, btnOutlineDark, cardLift, CREAM, CtaBand, display, PageHero } from "@/components/PageSections";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Build logs and stories from Swarnim Mandal: hack nights, side projects and what I learned making them.",
-};
+export const metadata: Metadata = pageMeta(
+  "Blog",
+  "Build logs and stories from Swarnim Mandal: hack nights, side projects and what I learned making them.",
+  "/blog",
+);
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });

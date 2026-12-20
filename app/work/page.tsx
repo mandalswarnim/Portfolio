@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import FadeIn from "@/components/animations/FadeIn";
 import StaggerContainer from "@/components/animations/StaggerContainer";
@@ -24,10 +25,11 @@ import {
 import { projects } from "@/lib/projects";
 import { GITHUB_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Projects and open-source work by Swarnim Mandal: voice agents, predictive models and full-stack apps.",
-};
+export const metadata: Metadata = pageMeta(
+  "Work",
+  "Projects and open-source work by Swarnim Mandal: voice agents, predictive models and full-stack apps.",
+  "/work",
+);
 
 const featured = projects.filter((p) => p.screen);
 const others = projects.filter((p) => !p.screen);
@@ -64,7 +66,7 @@ export default function Work() {
                 </FadeIn>
                 <Reveal lines={[p.title]} className={`mb-6 ${display} text-4xl md:text-5xl`} />
                 <FadeIn delay={0.1}>
-                  <p className="mb-5 leading-relaxed text-white/70">{p.desc}</p>
+                  <p className="mb-5 leading-relaxed text-white/80">{p.desc}</p>
                   {p.result && (
                     <p className="mb-6 leading-relaxed">
                       <span className="font-semibold text-accent">Result:</span> {p.result}
@@ -121,9 +123,9 @@ export default function Work() {
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                    <span className="ml-3 truncate font-mono text-[11px] text-white/50">{p.screen!.url}</span>
+                    <span className="ml-3 truncate font-mono text-[11px] text-white/80">{p.screen!.url}</span>
                     {p.screen!.note && (
-                      <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                      <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                         {p.screen!.note}
                       </span>
                     )}

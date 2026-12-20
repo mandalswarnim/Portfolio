@@ -9,11 +9,9 @@ import { useEffect, useRef } from "react";
 export default function LoopVideo({
   name,
   className = "",
-  priority = false,
 }: {
   name: string; // public/aireception/video/<name>.mp4 + .jpg
   className?: string;
-  priority?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -42,7 +40,8 @@ export default function LoopVideo({
       muted
       loop
       playsInline
-      preload={priority ? "auto" : "metadata"}
+      // The poster is what visitors see first; play() fetches the clip once it is on screen.
+      preload="metadata"
       aria-hidden
       tabIndex={-1}
     >

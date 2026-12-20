@@ -1,0 +1,40 @@
+# Swarnim Mandal
+
+> AI / software engineer in London, UK, building AI products that run in production: voice agents, predictive models and full-stack apps. MSc Software Engineering (Distinction), University of West London. Offers two products: an AI Receptionist for small businesses and StaffScout, an iMessage sales agent for staffing agencies.
+
+Swarnim spent a year at Aankhijhyal Technologies building React front ends and Django REST APIs for a US healthcare client. He grew up in Pokhara, Nepal, studied Computer Science in India and moved to London in 2025. He is open to junior and graduate software, backend and AI engineering roles. All projects below are his own work; results come from the project pages on this site.
+
+## About and contact
+
+- [About](https://swarnimmandal.me/about): Background, education, experience and the kind of role he is looking for
+- [CV (PDF)](https://swarnimmandal.me/Swarnim%20CV.pdf): Full CV
+- [Contact](https://swarnimmandal.me/contact): Contact form for hiring and project enquiries
+- [GitHub](https://github.com/mandalswarnim): Source code for most projects
+- [LinkedIn](https://www.linkedin.com/in/swarnim-mandal-678976259/): Professional profile
+
+## Products and services
+
+- [Services](https://swarnimmandal.me/services): Overview of what is on offer: the AI Receptionist and StaffScout
+- [AI Receptionist](https://swarnimmandal.me/ai-receptionist): A real-time voice agent built on Twilio, OpenAI and Deepgram that answers business calls 24/7, captures caller and booking details through natural conversation, and emails a structured lead when the call ends. £50 one-off setup, then billed per answered minute across four tiers (Agathos, Arete, Aristeia, Axiom). Includes an in-browser "Try me" call simulator and an FAQ.
+- [StaffScout](https://staffscout.swarnimmandal.me): An iMessage sales agent for small hospitality and security staffing agencies. It reads new London job ads, ranks the venues hiring right now by urgency, and drafts the first outreach message. 14-day free trial with no card, then £49/month for up to five people.
+
+## Projects
+
+- [All work](https://swarnimmandal.me/work): Every project, with tech stack, outcomes and links
+- [AI Receptionist source](https://github.com/mandalswarnim/ai-receptionist): TypeScript, OpenAI, Twilio, Express, Prisma; 100+ automated tests
+- [UAV Predictive Maintenance Digital Twin](https://swarnimmandal.me/uav): LSTM, Transformer and 1D-CNN models forecasting Remaining Useful Life on NASA C-MAPSS turbofans and a synthesized multirotor UAV fleet, with an interactive 3D dashboard and explainable-AI diagnostics. The Transformer reached 14.12 RMSE on held-out C-MAPSS engines and 97.4% fault-classification accuracy on the UAV fleet. Client-side simulation; no live inference backend.
+- [StaffScout source](https://github.com/mandalswarnim/staffscout): TypeScript, Linq, Nebius (Qwen3-30B); built solo in one day at Merry Shipmas London; pitches drafted in 1.6s
+- [MacBook Lie Detector](https://github.com/mandalswarnim/lie-detector): A 1970s-style polygraph that reads the M4 MacBook Pro's undocumented accelerometer and gyroscope, plus answer delay and voice pitch; no extra hardware
+- [Airfoil Selector for Wind Turbines](https://github.com/mandalswarnim/Airfoil-Selector-for-Wind-Turbines): Ranks airfoils for small vertical-axis wind turbines by annual energy production at a site, using NeuralFoil surrogate aerodynamics ([live demo](https://huggingface.co/spaces/mswanrim1/VAWT-Airfoil-Selector))
+- [Guitar Tablature Generation](https://github.com/mandalswarnim/Guitar-Tablature-Generation): LSTM and feed-forward network predicting playable guitar tablature for a melody
+
+## Blog
+
+- [Blog](https://swarnimmandal.me/blog): First-person build stories ([RSS](https://swarnimmandal.me/blog/feed.xml))
+- [I built an iMessage sales agent at Imperial College for Merry Shipmas](https://swarnimmandal.me/blog/merry-shipmas-london): How StaffScout was built at Merry Shipmas London (Dec 2026)
+- [I built a lie detector out of my MacBook in a coffee shop](https://swarnimmandal.me/blog/side-project-after-hours): The MacBook Lie Detector, built at Side Project: After Hours (Nov 2026)
+
+## Optional
+
+- [Privacy policy](https://swarnimmandal.me/privacy): How contact-form data and analytics are handled
+- [UAV Model Lab](https://swarnimmandal.me/uav/lab): Model comparison view (interactive; needs JavaScript)

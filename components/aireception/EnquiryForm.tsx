@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Honeypot from "@/components/Honeypot";
 import { inputClass, labelClass, useEnquiryForm } from "@/lib/contact-client";
 import { RECEPTIONIST_TIERS } from "@/lib/site";
@@ -57,10 +57,18 @@ export default function EnquiryForm() {
     return () => window.removeEventListener(PLAN_EVENT, onPlan);
   }, [setForm]);
 
+  // The form is replaced on success; move focus to the confirmation so it is announced.
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === "success") doneRef.current?.focus();
+  }, [status]);
+
   if (status === "success") {
     return (
       <div role="status" className="rounded-2xl border border-divider bg-surface p-8">
-        <h3 className="font-serif text-2xl font-bold text-foreground mb-2">Thanks — enquiry received</h3>
+        <h3 ref={doneRef} tabIndex={-1} className="font-serif text-2xl font-bold text-foreground mb-2">
+          Thanks — enquiry received
+        </h3>
         <p className="text-muted leading-relaxed">
           I&apos;ll reply within 24 hours with a few questions about your phone setup and a quote.
         </p>
@@ -80,6 +88,7 @@ export default function EnquiryForm() {
           <input
             id="rx-business"
             name="business"
+            autoComplete="organization"
             value={form.business}
             onChange={handleChange}
             required
@@ -95,6 +104,7 @@ export default function EnquiryForm() {
           <input
             id="rx-name"
             name="name"
+            autoComplete="name"
             value={form.name}
             onChange={handleChange}
             required
@@ -111,6 +121,7 @@ export default function EnquiryForm() {
             id="rx-email"
             type="email"
             name="email"
+            autoComplete="email"
             value={form.email}
             onChange={handleChange}
             required
@@ -127,6 +138,7 @@ export default function EnquiryForm() {
             id="rx-phone"
             type="tel"
             name="phone"
+            autoComplete="tel"
             value={form.phone}
             onChange={handleChange}
             maxLength={40}

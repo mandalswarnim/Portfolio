@@ -56,9 +56,24 @@ export default function Chapters({ children, initial }: { children: ReactNode; i
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Keyboard focus can land in a chapter before it reaches the middle line;
+    // switch to its colour so its text never sits on the wrong background.
+    const root = ref.current!;
+    const onFocus = (e: FocusEvent) => {
+      const el = (e.target as Element).closest<HTMLElement>("[data-bg]");
+      if (!el) return;
+      setReady(true);
+      setChapter((prev) => ({
+        bg: el.dataset.bg!,
+        card: el.dataset.card !== undefined ? Number(el.dataset.card) : prev.card,
+      }));
+    };
+    root.addEventListener("focusin", onFocus);
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
+      root.removeEventListener("focusin", onFocus);
     };
   }, []);
 

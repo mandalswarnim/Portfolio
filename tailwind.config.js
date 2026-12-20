@@ -16,7 +16,7 @@ module.exports = {
         charcoal: "#1E1E1E",
         accent: "#C9F27A",
         muted: "#6B6259",
-        subtle: "#9B9088",
+        subtle: "#736960",
         status: {
           nominal: "#4A7C59",
           warning: "#A8741A",

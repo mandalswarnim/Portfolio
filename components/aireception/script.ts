@@ -167,11 +167,14 @@ export function readBack(phone: string) {
 }
 
 export function inferUrgency(text: string): Urgency {
-  const t = text.toLowerCase();
+  // "not urgent" / "it's not an emergency" must not trip the urgent pattern below.
+  const t = text
+    .toLowerCase()
+    .replace(/\b(not|isn'?t|no|nothing)\s+(that\s+|very\s+|really\s+|an?\s+)?(urgent|emergency)\b/g, " no rush ");
   if (/\b(urgent|emergency|asap|immediately|right away|painful|pain|leak|flood|no heating|no hot water)\b/.test(t))
     return "urgent";
   if (/\b(today|soon|this week|quickly|tomorrow)\b/.test(t)) return "high";
-  if (/\b(no rush|whenever|not urgent|can wait|no hurry|next week|sometime)\b/.test(t)) return "low";
+  if (/\b(no rush|whenever|can wait|no hurry|next week|sometime)\b/.test(t)) return "low";
   return "medium";
 }
 

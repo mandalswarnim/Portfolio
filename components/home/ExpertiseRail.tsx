@@ -56,6 +56,10 @@ export default function ExpertiseRail({ items, bg }: { items: Item[]; bg: string
         <motion.div
           ref={rowRef}
           style={{ x }}
+          // Focusable so the swipe row (below lg, or zoomed) can be scrolled with the arrow keys.
+          tabIndex={0}
+          role="region"
+          aria-label="What I do"
           className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 [scrollbar-width:none] lg:snap-none [&::-webkit-scrollbar]:hidden lg:overflow-visible lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
         >
           {items.map((item, i) => (

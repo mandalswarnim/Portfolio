@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { display, Eyebrow } from "@/components/PageSections";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: "How swarnimmandal.me collects and uses personal data.",
-};
+export const metadata: Metadata = pageMeta(
+  "Privacy",
+  "How swarnimmandal.me collects and uses personal data.",
+  "/privacy",
+);
 
 const LAST_UPDATED = "26 November 2026";
 

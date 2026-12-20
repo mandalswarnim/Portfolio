@@ -30,12 +30,14 @@ import { RECEPTIONIST_SETUP_FEE, RECEPTIONIST_TIERS, SAMPLE_CALL_AUDIO, SITE_URL
 export const metadata: Metadata = {
   title: { absolute: "AI Receptionist — 24/7 Call Answering & Booking Capture" },
   description:
-    "An AI receptionist that answers every call 24/7, captures customer details through natural conversation, and emails you structured booking requests. Built on Twilio + OpenAI. Get in touch to add it to your business.",
+    "An AI receptionist that answers every call 24/7, captures customer details through natural conversation, and emails you structured booking requests.",
   openGraph: {
     title: "AI Receptionist — Never miss a call, never lose a booking",
     description:
       "A production-ready AI receptionist that answers calls 24/7 and turns them into booking requests in your inbox. Integrate it into your business.",
     url: `${SITE_URL}/ai-receptionist`,
+    siteName: "Swarnim Mandal",
+    locale: "en_GB",
     type: "website",
   },
 };
@@ -212,7 +214,7 @@ const jsonLd = [
     serviceType: "AI phone answering",
     url: `${SITE_URL}/ai-receptionist`,
     areaServed: "GB",
-    provider: { "@type": "Person", name: "Swarnim Mandal", url: SITE_URL },
+    provider: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Swarnim Mandal", url: SITE_URL },
     description:
       "An AI receptionist that answers unanswered business calls, captures caller details and emails a structured summary.",
     offers: {
@@ -246,7 +248,7 @@ export default function AiReceptionistPage() {
       {/* ── Hero ─────────────────────────────────────────── */}
       <section data-bg={CHARCOAL} className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <LoopVideo name="hero" priority />
+          <LoopVideo name="hero" />
           <div className="absolute inset-0 bg-gradient-to-r from-charcoal/95 via-charcoal/70 to-charcoal/20" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-charcoal to-transparent" />
         </div>
@@ -255,7 +257,7 @@ export default function AiReceptionistPage() {
             <FadeIn>
               <span className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-white backdrop-blur">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+                  <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-accent opacity-70" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
                 AI Receptionist · for small businesses
@@ -269,7 +271,7 @@ export default function AiReceptionistPage() {
             />
 
             <FadeIn delay={0.2}>
-              <p className="mb-10 max-w-xl text-lg leading-relaxed text-white/75">
+              <p className="mb-10 max-w-xl text-lg leading-relaxed text-white/80">
                 When you can&apos;t pick up, an AI receptionist answers your calls day or night. It takes each
                 caller&apos;s details through natural conversation and emails you a clean summary the moment they hang
                 up.
@@ -380,7 +382,7 @@ export default function AiReceptionistPage() {
                     </div>
                     <div>
                       <h3 className={`mb-1 ${display} text-lg`}>{step.title}</h3>
-                      <p className="text-sm leading-relaxed text-white/65">{step.description}</p>
+                      <p className="text-sm leading-relaxed text-white/80">{step.description}</p>
                     </div>
                   </div>
                 </StaggerItem>
@@ -392,7 +394,7 @@ export default function AiReceptionistPage() {
               <div className="aspect-[4/3] bg-charcoal">
                 <LoopVideo name="followup" />
               </div>
-              <figcaption className="px-6 py-4 text-sm text-white/60">
+              <figcaption className="px-6 py-4 text-sm text-white/80">
                 The summary is waiting whenever you&apos;re ready, with who called, what they need and how urgent it is.
               </figcaption>
             </figure>
@@ -421,7 +423,7 @@ export default function AiReceptionistPage() {
                     <Icon path={feature.icon} />
                   </div>
                   <h3 className={`mb-3 ${display} text-xl`}>{feature.title}</h3>
-                  <p className="text-sm leading-relaxed opacity-75">{feature.description}</p>
+                  <p className="text-sm leading-relaxed opacity-90">{feature.description}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -443,9 +445,9 @@ export default function AiReceptionistPage() {
             {dataPoints.map((point, i) => (
               <StaggerItem key={point.title} className="h-full">
                 <div className="flex h-full flex-col rounded-[2rem] border border-white/25 p-8">
-                  <span className="mb-8 font-mono text-sm text-white/50">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="mb-8 font-mono text-sm text-white/80">{String(i + 1).padStart(2, "0")}</span>
                   <h3 className={`mb-3 ${display} text-lg`}>{point.title}</h3>
-                  <p className="text-sm leading-relaxed text-white/70">{point.description}</p>
+                  <p className="text-sm leading-relaxed text-white/80">{point.description}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -466,7 +468,7 @@ export default function AiReceptionistPage() {
           <FadeIn delay={0.05}>
             <div className="mb-12 grid gap-6 rounded-[2rem] bg-accent p-8 text-charcoal md:grid-cols-[auto_1fr] md:items-center md:gap-12 md:p-10">
               <div>
-                <p className="mb-1 font-mono text-xs uppercase tracking-[0.2em] text-charcoal/60">Setup · one-off</p>
+                <p className="mb-1 font-mono text-xs uppercase tracking-[0.2em] text-charcoal/75">Setup · one-off</p>
                 <p className={`${display} text-6xl`}>£{RECEPTIONIST_SETUP_FEE}</p>
               </div>
               <div className="grid gap-5 text-sm sm:grid-cols-3">
@@ -500,7 +502,7 @@ export default function AiReceptionistPage() {
                     </span>
                   )}
                   <p
-                    className={`mb-3 font-mono text-xs uppercase tracking-[0.2em] ${tier.featured ? "text-white/50" : "text-subtle"}`}
+                    className={`mb-3 font-mono text-xs uppercase tracking-[0.2em] ${tier.featured ? "text-white/80" : "text-subtle"}`}
                   >
                     Tier {["I", "II", "III", "IV"][i]}
                   </p>
@@ -509,7 +511,7 @@ export default function AiReceptionistPage() {
                     {tier.meaning}
                   </p>
                   <p
-                    className={`mb-6 min-h-[2.5rem] text-sm leading-relaxed ${tier.featured ? "text-white/75" : "text-muted"}`}
+                    className={`mb-6 min-h-[2.5rem] text-sm leading-relaxed ${tier.featured ? "text-white/80" : "text-muted"}`}
                   >
                     {tier.tagline}
                   </p>
@@ -521,7 +523,7 @@ export default function AiReceptionistPage() {
                       <>
                         £{tier.perMinute.toFixed(2)}
                         <span
-                          className={`font-sans text-base normal-case ${tier.featured ? "text-white/60" : "text-muted"}`}
+                          className={`font-sans text-base normal-case ${tier.featured ? "text-white/80" : "text-muted"}`}
                         >
                           {" "}
                           / min
@@ -541,7 +543,7 @@ export default function AiReceptionistPage() {
                       <div key={label}>
                         <div className="mb-1.5 flex items-center justify-between">
                           <dt
-                            className={`font-mono text-[11px] uppercase tracking-[0.15em] ${tier.featured ? "text-white/50" : "text-subtle"}`}
+                            className={`font-mono text-[11px] uppercase tracking-[0.15em] ${tier.featured ? "text-white/80" : "text-subtle"}`}
                           >
                             {label}
                           </dt>
@@ -645,7 +647,7 @@ export default function AiReceptionistPage() {
               </FadeIn>
               <Reveal lines={["Want this on", "your business?"]} className={`mb-8 ${display} text-4xl md:text-5xl`} />
               <FadeIn>
-                <p className="mb-10 text-lg text-white/65">
+                <p className="mb-10 text-lg text-white/80">
                   I build, deploy, and integrate the AI receptionist into your existing phone line and workflow. Tell me
                   a little about your business and I&apos;ll come back with a quote.
                 </p>

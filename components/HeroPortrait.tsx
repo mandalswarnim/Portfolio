@@ -20,8 +20,15 @@ const RAMP = " .,:;-=+*cxoO0#%@"; // dark → bright
 const NOISE = "01<>/\\|{}[]#$%&*+=?";
 const FPS = 30;
 
-export default function HeroPortrait() {
+/**
+ * `active` is false while the card is hidden behind another chapter's card (it stays
+ * on screen at opacity 0 there), so the draw loop and the clip stop rather than
+ * rendering frames nobody can see.
+ */
+export default function HeroPortrait({ active = true }: { active?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
+  const controls = useRef<{ start: () => void; stop: () => void } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -257,7 +264,7 @@ export default function HeroPortrait() {
     stage.addEventListener("click", onTap);
 
     const start = () => {
-      if (raf || !visible || document.hidden) return;
+      if (raf || !visible || !activeRef.current || document.hidden) return;
       if (!video.ended && video.currentTime > 0) video.play().catch(() => {});
       raf = requestAnimationFrame(loop);
     };
@@ -270,9 +277,12 @@ export default function HeroPortrait() {
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        // Start fetching the clip once this copy is actually on screen, so its first
+        // frame is ready for the intro's scramble.
+        if (visible && video.preload !== "auto") video.preload = "auto";
         if (visible) start();
         else stop();
-        if (t0 < 0 && entry.intersectionRatio >= 0.5) intro();
+        if (t0 < 0 && activeRef.current && entry.intersectionRatio >= 0.5) intro();
       },
       { threshold: [0, 0.5] },
     );
@@ -284,8 +294,10 @@ export default function HeroPortrait() {
 
     resize();
     start();
+    controls.current = { start, stop };
 
     return () => {
+      controls.current = null;
       clearTimeout(playTimer);
       stop();
       io.disconnect();
@@ -297,6 +309,12 @@ export default function HeroPortrait() {
       video.removeEventListener("ended", onEnded);
     };
   }, [reduced]);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) controls.current?.start();
+    else controls.current?.stop();
+  }, [active]);
 
   // Video shows only inside the lens; the ASCII canvas shows everywhere else.
   const lensMask = "radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 55%, transparent 100%)";
@@ -344,7 +362,9 @@ export default function HeroPortrait() {
               poster={`${SRC}-start.jpg`}
               muted
               playsInline
-              preload="auto"
+              // Fetched once the card is on screen (see the IntersectionObserver), not during
+              // the initial page load: the page renders two copies, one of them display:none.
+              preload="none"
               aria-label="Swarnim Mandal"
             >
               <source src={`${SRC}.mp4`} type="video/mp4" />

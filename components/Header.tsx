@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AthenaMark from "@/components/AthenaMark";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -30,18 +30,23 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Escape closes the mobile menu.
+  // Escape closes the mobile menu and returns focus to its toggle.
+  const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
   return (
     <motion.header
-      initial={{ y: -56, opacity: 0 }}
-      animate={{ y: 0, opacity: 1, backgroundColor: chapterBg ?? "rgba(255,255,255,0.9)" }}
+      initial={{ y: -56 }}
+      animate={{ y: 0, backgroundColor: chapterBg ?? "rgba(255,255,255,0.9)" }}
       transition={{
         duration: 0.5,
         ease: "easeOut",
@@ -58,7 +63,7 @@ export default function Header() {
           aria-label="Home"
           className="transition-transform duration-300 ease-out hover:scale-[1.04] active:scale-95"
         >
-          <AthenaMark height={48} />
+          <AthenaMark height={48} priority />
         </Link>
 
         {/* Desktop nav */}
@@ -72,7 +77,7 @@ export default function Header() {
                   aria-current={active ? "page" : undefined}
                   className={`relative block py-1 text-sm tracking-wide transition-colors after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:transition-[transform,background-color] after:duration-300 after:ease-out hover:after:scale-x-100 ${
                     dark
-                      ? `after:bg-white ${active ? "text-white" : "text-white/65 hover:text-white"}`
+                      ? `after:bg-white ${active ? "text-white" : "text-white/80 hover:text-white"}`
                       : `after:bg-foreground ${active ? "text-foreground" : "text-muted hover:text-foreground"}`
                   }`}
                 >
@@ -103,6 +108,7 @@ export default function Header() {
 
         {/* Mobile toggle */}
         <button
+          ref={toggleRef}
           className={`md:hidden p-1 transition-colors duration-700 ${dark ? "text-white" : "text-foreground"}`}
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}

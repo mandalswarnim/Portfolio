@@ -132,13 +132,13 @@ export default function Home() {
               className="flex min-h-screen flex-col justify-center py-24 text-white"
             >
               <FadeIn>
-                <p className="mb-6 font-mono text-xs uppercase tracking-[0.25em] text-white/60">
+                <p className="mb-6 font-mono text-xs uppercase tracking-[0.25em] text-white/80">
                   {String(i + 1).padStart(2, "0")} / {p.category}
                 </p>
               </FadeIn>
               <Reveal lines={[p.title]} className="mb-6 font-display text-4xl uppercase leading-[0.95] md:text-5xl" />
               <FadeIn delay={0.1}>
-                <p className="mb-5 leading-relaxed text-white/70">{p.desc}</p>
+                <p className="mb-5 leading-relaxed text-white/80">{p.desc}</p>
                 {p.result && (
                   <p className="mb-6 leading-relaxed">
                     <span className="font-semibold text-accent">Result:</span> {p.result}
@@ -310,7 +310,7 @@ export default function Home() {
                   <p className="mb-6 text-xl leading-relaxed text-charcoal">&ldquo;{t.content}&rdquo;</p>
                   <footer>
                     <span className="block text-sm font-semibold text-charcoal">{t.name}</span>
-                    <span className="text-sm text-charcoal/60">{t.role}</span>
+                    <span className="text-sm text-charcoal/75">{t.role}</span>
                   </footer>
                 </blockquote>
               </StaggerItem>
@@ -327,7 +327,7 @@ export default function Home() {
             className="mb-8 font-display text-5xl uppercase leading-[0.95] text-white md:text-8xl"
           />
           <FadeIn>
-            <p className="mb-10 max-w-xl text-lg text-white/60">
+            <p className="mb-10 max-w-xl text-lg text-white/80">
               Open to junior and graduate software, backend and AI engineering roles — and to businesses that want an AI
               receptionist.
             </p>

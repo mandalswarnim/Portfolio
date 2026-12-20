@@ -70,7 +70,7 @@ export default function TravelCard({ screens }: { screens: Screen[] }) {
         transition={spring}
         className={`relative z-10 w-full max-w-md ${card === 0 ? "" : "pointer-events-none"}`}
       >
-        <HeroPortrait />
+        <HeroPortrait active={card === 0} />
       </motion.div>
 
       {/* 1…n: project screens in a browser frame */}

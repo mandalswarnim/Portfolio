@@ -12,7 +12,6 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 const LIMITS = { name: 100, email: 200, subject: 200, message: 5000 };
 const MIN_FILL_MS = 3000; // bots submit instantly
-const MAX_FILL_MS = 24 * 60 * 60 * 1000; // older than a day = forged timestamp
 const RATE_LIMIT = { max: 5, windowMs: 60 * 60 * 1000 }; // per IP
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_DETAILS = 10;
@@ -24,7 +23,8 @@ type Payload = {
   subject: string;
   message: string;
   website?: string; // honeypot
-  startedAt?: number;
+  elapsedMs?: number; // ms the visitor spent on the form, measured client-side
+  startedAt?: number; // legacy: pages cached before elapsedMs sent a client timestamp
   details?: Record<string, unknown>; // extra labelled fields, e.g. from the receptionist enquiry form
 };
 
@@ -100,9 +100,9 @@ export async function POST(req: Request) {
   }
 
   // Spam traps: pretend success so bots don't retry. The form always sends
-  // startedAt, so a missing or implausible one means a scripted request.
-  const age = Date.now() - Number(data.startedAt);
-  if (data.website || !(age >= MIN_FILL_MS && age <= MAX_FILL_MS)) {
+  // elapsedMs, so a missing or too-short one means a scripted request.
+  const elapsed = data.elapsedMs !== undefined ? Number(data.elapsedMs) : Date.now() - Number(data.startedAt);
+  if (data.website || !(elapsed >= MIN_FILL_MS)) {
     return NextResponse.json({ ok: true });
   }
 

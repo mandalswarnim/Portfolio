@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Navigate</h4>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Navigate</h2>
             <ul className="space-y-3">
               {[
                 { name: "Home", href: "/" },
@@ -43,7 +43,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Expertise</h4>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Expertise</h2>
             <ul className="space-y-3 text-sm text-muted">
               <li>AI Applications</li>
               <li>Backend & APIs</li>
@@ -53,7 +53,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Connect</h4>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Connect</h2>
             <ul className="space-y-3">
               {connectLinks.map((item) => (
                 <li key={item.name}>

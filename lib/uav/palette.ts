@@ -9,7 +9,7 @@ export const palette = {
   divider: "#E2D9CE",
   primary: "#2D5FA3",
   muted: "#6B6259",
-  subtle: "#9B9088",
+  subtle: "#736960",
   status: {
     NOMINAL: "#4A7C59",
     WARNING: "#A8741A",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import BookingButton from "@/components/BookingButton";
@@ -26,11 +27,11 @@ import {
 import { withUtm } from "@/lib/links";
 import { RECEPTIONIST_SETUP_FEE, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "AI Receptionist, an AI phone agent that answers your business calls 24/7, and StaffScout, an iMessage sales agent that finds London venues hiring staff this week.",
-};
+export const metadata: Metadata = pageMeta(
+  "Services",
+  "AI Receptionist, an AI phone agent that answers your business calls 24/7, and StaffScout, an iMessage sales agent that finds London venues hiring staff this week.",
+  "/services",
+);
 
 const STAFFSCOUT_URL = "https://staffscout.swarnimmandal.me";
 const STAFFSCOUT_PRICE = 49; // GBP a month, team of up to five
@@ -63,7 +64,7 @@ const staffscoutJsonLd = {
       referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
     },
   },
-  author: { "@type": "Person", name: "Swarnim Mandal", url: SITE_URL },
+  author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Swarnim Mandal", url: SITE_URL },
 };
 
 const receptionistPoints = [
@@ -110,7 +111,7 @@ export default function Services() {
             </FadeIn>
             <Reveal lines={["AI", "Receptionist"]} className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`} />
             <FadeIn delay={0.1}>
-              <p className="mb-8 text-lg leading-relaxed text-white/70">
+              <p className="mb-8 text-lg leading-relaxed text-white/80">
                 A real-time voice agent built on Twilio, OpenAI and Deepgram. It picks up when you can&apos;t, has a
                 natural conversation with the caller, and sends you everything you need to call them back or confirm the
                 booking.
@@ -143,7 +144,7 @@ export default function Services() {
                 <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="ml-3 truncate font-mono text-[11px] text-white/50">
+                <span className="ml-3 truncate font-mono text-[11px] text-white/80">
                   swarnimmandal.me/ai-receptionist
                 </span>
               </div>
@@ -174,7 +175,7 @@ export default function Services() {
             </FadeIn>
             <Reveal lines={["StaffScout"]} className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`} />
             <FadeIn delay={0.1}>
-              <p className="mb-8 text-lg leading-relaxed text-white/75">
+              <p className="mb-8 text-lg leading-relaxed text-white/80">
                 A sales agent for small hospitality and security staffing agencies. Supplying staff isn&apos;t the hard
                 part, finding clients is. Text StaffScout something like &ldquo;hotels hiring chefs&rdquo; and it comes
                 back with the venues that need people this week.
@@ -223,8 +224,8 @@ export default function Services() {
                 <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="ml-3 truncate font-mono text-[11px] text-white/60">staffscout.swarnimmandal.me</span>
-                <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">
+                <span className="ml-3 truncate font-mono text-[11px] text-white/80">staffscout.swarnimmandal.me</span>
+                <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                   Sample data
                 </span>
               </div>

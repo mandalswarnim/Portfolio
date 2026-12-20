@@ -6,14 +6,14 @@ import athena from "@/public/athena.png";
  * Source art is portrait (402x572), so height drives the size and
  * width follows from the intrinsic aspect ratio.
  */
-export default function AthenaMark({ height = 44 }: { height?: number }) {
+export default function AthenaMark({ height = 44, priority = false }: { height?: number; priority?: boolean }) {
   return (
     <Image
       src={athena}
       alt="Swarnim Mandal"
       height={height}
       width={Math.round(height * (athena.width / athena.height))}
-      priority
+      priority={priority}
       className="w-auto"
       style={{ height }}
     />

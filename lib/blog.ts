@@ -45,12 +45,16 @@ function convertWikilinks(markdown: string): string {
     .split(/(```[\s\S]*?```)/g)
     .map((chunk, i) => {
       if (i % 2 === 1) return chunk; // odd chunks are fenced code
-      return chunk
-        .replace(/!\[\[([^\]|]+?)\]\]/g, (_, target) => `![](/blog/${target.trim()})`)
-        .replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_, target, label) => {
-          const slug = target.trim();
-          return `[${(label ?? slug).trim()}](/blog/${slug})`;
-        });
+      return (
+        chunk
+          // encodeURI: Obsidian names pasted images "Pasted image 2026….png", and a raw
+          // space would end the markdown link destination.
+          .replace(/!\[\[([^\]|]+?)\]\]/g, (_, target) => `![](/blog/${encodeURI(target.trim())})`)
+          .replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_, target, label) => {
+            const slug = target.trim();
+            return `[${(label ?? slug).trim()}](/blog/${encodeURI(slug)})`;
+          })
+      );
     })
     .join("");
 }
@@ -116,7 +120,50 @@ export function getCategories(): string[] {
  * since the CSP allows inline scripts.
  */
 export function renderMarkdown(markdown: string): string {
-  return remark().use(remarkGfm).use(remarkHtml, { sanitize: true }).processSync(convertWikilinks(markdown)).toString();
+  const html = remark()
+    .use(remarkGfm)
+    .use(remarkHtml, { sanitize: true })
+    .processSync(convertWikilinks(markdown))
+    .toString();
+  return withImageAttrs(html);
+}
+
+/** Width and height of a JPEG or PNG, read from its header; undefined for anything else. */
+function imageSize(buf: Buffer): { width: number; height: number } | undefined {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return undefined;
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xff) return undefined;
+    const marker = buf[i + 1];
+    // SOF markers carry the frame size; C4 (DHT), C8 and CC (arithmetic coding) are not frames.
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return undefined;
+}
+
+/**
+ * Post images: lazy-load them, and give local ones their real width and height so the
+ * text below doesn't jump as each image arrives (CSS keeps them responsive).
+ */
+function withImageAttrs(html: string): string {
+  return html.replace(/<img src="([^"]+)"/g, (tag, src: string) => {
+    let attrs = ' loading="lazy" decoding="async"';
+    if (src.startsWith("/")) {
+      try {
+        const size = imageSize(fs.readFileSync(path.join(process.cwd(), "public", decodeURI(src))));
+        if (size) attrs += ` width="${size.width}" height="${size.height}"`;
+      } catch {
+        // Missing file: leave the tag without dimensions.
+      }
+    }
+    return `${tag}${attrs}`;
+  });
 }
 
 export type PostBlock =

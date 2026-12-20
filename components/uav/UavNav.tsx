@@ -15,7 +15,7 @@ export default function UavNav() {
 
   return (
     <div className="border-b border-charcoal/10 bg-background">
-      <nav className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-6 py-2.5">
+      <nav aria-label="Dashboard sections" className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-6 py-2.5">
         {links.map((l) => {
           const active = l.href === "/uav" ? pathname === "/uav" : pathname.startsWith(l.href);
           return (

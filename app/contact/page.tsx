@@ -118,6 +118,7 @@ export default function Contact() {
                       type="text"
                       id="name"
                       name="name"
+                      autoComplete="name"
                       value={form.name}
                       onChange={handleChange}
                       required
@@ -134,6 +135,7 @@ export default function Contact() {
                       type="email"
                       id="email"
                       name="email"
+                      autoComplete="email"
                       value={form.email}
                       onChange={handleChange}
                       required

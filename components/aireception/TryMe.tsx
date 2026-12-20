@@ -22,9 +22,9 @@ type Phase = "idle" | "ringing" | "live" | "ended";
 type Message = { role: "ai" | "caller"; text: string };
 
 const URGENCY_STYLE: Record<Urgency, string> = {
-  low: "bg-status-nominal/10 text-status-nominal",
+  low: "bg-status-nominal/10 text-foreground",
   medium: "bg-primary/10 text-primary",
-  high: "bg-status-warning/10 text-status-warning",
+  high: "bg-status-warning/10 text-foreground",
   urgent: "bg-status-critical/10 text-status-critical",
 };
 
@@ -77,6 +77,16 @@ export default function TryMe() {
   const bizVoice = voiceBusiness(biz, company);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  // The panels swap as the call moves on, so focus would fall to <body>. This names the
+  // control that should take focus when it next mounts (a callback ref does the focusing).
+  const focusNext = useRef<"input" | "retry" | "call" | null>(null);
+  const focusOnMount = (name: "input" | "retry" | "call") => (el: HTMLElement | null) => {
+    if (el && focusNext.current === name) {
+      focusNext.current = null;
+      el.focus({ preventScroll: true });
+    }
+  };
   const timers = useRef<number[]>([]);
   const voiceOnRef = useRef(voiceOn);
   useEffect(() => {
@@ -173,6 +183,7 @@ export default function TryMe() {
     setStep("name");
     setSeconds(0);
     setPhase("ringing");
+    focusNext.current = "input";
     const greetClips = greetingVoice(bizVoice);
     if (voiceOn) {
       audioRef.current = unlockAudio(audioRef.current, clipUrl(greetClips[0]));
@@ -190,6 +201,7 @@ export default function TryMe() {
     setTyping(false);
     if (!completed) stopVoice();
     setPhase("ended");
+    focusNext.current = "retry";
     if (completed) track("demo_completed", { business: bizId });
   };
 
@@ -197,6 +209,8 @@ export default function TryMe() {
     const text = raw.trim();
     if (!text || typing || phase !== "live" || step === "closing") return;
     setInput("");
+    // Suggestion chips disappear once used; keep keyboard focus in the reply box.
+    inputRef.current?.focus({ preventScroll: true });
     setMessages((m) => [...m, { role: "caller", text }]);
     const turn = respond(step, text, captured, company, bizVoice);
     if (turn.update) setCaptured((c) => ({ ...c, ...turn.update }));
@@ -211,6 +225,7 @@ export default function TryMe() {
 
   const reset = () => {
     stopVoice();
+    focusNext.current = "call";
     setPhase("idle");
     setMessages([]);
     setCaptured({});
@@ -268,19 +283,20 @@ export default function TryMe() {
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value.slice(0, 40))}
                     placeholder={biz.defaultName}
-                    className="rounded-xl border border-divider bg-surface px-4 py-3 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:border-primary"
+                    className="rounded-xl border border-divider bg-surface px-4 py-3 text-sm text-foreground placeholder:text-subtle focus:border-primary"
                   />
 
                   <div className="flex-1 flex flex-col items-center justify-center text-center">
                     <p className="text-sm text-muted mb-1">You&apos;re the customer. Call</p>
                     <p className="font-serif text-2xl font-bold text-foreground mb-8 px-2 leading-tight">{company}</p>
                     <button
+                      ref={focusOnMount("call")}
                       type="button"
                       onClick={start}
-                      className="group relative flex h-20 w-20 items-center justify-center rounded-full bg-status-nominal text-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-status-nominal/30"
+                      className="group relative flex h-20 w-20 items-center justify-center rounded-full bg-status-nominal text-white shadow-lg transition-transform hover:scale-105"
                       aria-label={`Try me: call ${company}`}
                     >
-                      <span className="absolute inset-0 rounded-full bg-status-nominal/40 animate-ping" />
+                      <span className="absolute inset-0 rounded-full bg-status-nominal/40 motion-safe:animate-ping" />
                       <PhoneIcon className="relative w-8 h-8" />
                     </button>
                     <p className="mt-4 text-sm font-medium text-foreground">Try me</p>
@@ -348,6 +364,9 @@ export default function TryMe() {
                       type="button"
                       onClick={() => {
                         if (voiceOn) stopVoice(true);
+                        // A call started muted has no audio element yet; this click is the
+                        // user gesture Safari needs to create one.
+                        else if (!audioRef.current) audioRef.current = unlockAudio(null, clipUrl(ALL_CLIPS[0]));
                         setVoiceOn((v) => !v);
                       }}
                       className="rounded-full border border-divider p-2 text-muted hover:text-foreground"
@@ -373,13 +392,18 @@ export default function TryMe() {
                               : "bg-surface text-foreground rounded-bl-md"
                           }`}
                         >
+                          <span className="sr-only">{m.role === "ai" ? "Receptionist: " : "You: "}</span>
                           {m.text}
                         </div>
                       </motion.div>
                     ))}
                     {typing && (
-                      <div className="flex justify-start" aria-label="Assistant is speaking">
-                        <div className="flex items-end gap-[3px] rounded-2xl rounded-bl-md bg-surface px-4 py-3 h-9">
+                      <div className="flex justify-start">
+                        <span className="sr-only">Receptionist is replying…</span>
+                        <div
+                          aria-hidden
+                          className="flex items-end gap-[3px] rounded-2xl rounded-bl-md bg-surface px-4 py-3 h-9"
+                        >
                           {[0, 1, 2, 3, 4].map((i) => (
                             <motion.span
                               key={i}
@@ -424,11 +448,17 @@ export default function TryMe() {
                         className="flex items-center gap-2"
                       >
                         <input
+                          ref={(el) => {
+                            inputRef.current = el;
+                            focusOnMount("input")(el);
+                          }}
                           value={input}
                           onChange={(e) => setInput(e.target.value.slice(0, 160))}
                           placeholder="Or type your own reply…"
-                          disabled={typing || step === "closing"}
-                          className="flex-1 min-w-0 rounded-full border border-divider bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:border-primary disabled:opacity-60"
+                          // readOnly, not disabled: a disabled input drops keyboard focus mid-call.
+                          readOnly={typing || step === "closing"}
+                          aria-disabled={typing || step === "closing"}
+                          className="flex-1 min-w-0 rounded-full border border-divider bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-subtle focus:border-primary aria-disabled:opacity-60"
                           aria-label="Your reply"
                         />
                         <button
@@ -444,6 +474,7 @@ export default function TryMe() {
                   ) : (
                     <div className="border-t border-divider px-4 py-4 flex gap-2">
                       <button
+                        ref={focusOnMount("retry")}
                         type="button"
                         onClick={reset}
                         className="flex-1 rounded-full border border-divider py-2.5 text-sm font-medium text-foreground hover:border-foreground/40"

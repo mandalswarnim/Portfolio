@@ -38,6 +38,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ? [
           {
             url: `${baseUrl}/blog`,
+            // The index changes whenever a post is added.
+            ...(posts.length > 0 && {
+              lastModified: new Date(Math.max(...posts.map((post) => new Date(post.date).getTime()))),
+            }),
             changeFrequency: "weekly" as const,
             priority: 0.8,
           },

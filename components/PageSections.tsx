@@ -38,7 +38,7 @@ export const display = "font-display uppercase leading-[0.95]";
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
   return (
-    <p className={`mb-6 font-mono text-xs uppercase tracking-[0.25em] ${light ? "text-white/60" : "text-primary"}`}>
+    <p className={`mb-6 font-mono text-xs uppercase tracking-[0.25em] ${light ? "text-white/80" : "text-primary"}`}>
       {children}
     </p>
   );
@@ -111,7 +111,7 @@ export function SectionHead({
       <Reveal lines={lines} className={`${display} text-4xl md:text-6xl ${light ? "text-white" : "text-charcoal"}`} />
       {lead && (
         <FadeIn delay={0.1}>
-          <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${light ? "text-white/65" : "text-muted"}`}>{lead}</p>
+          <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${light ? "text-white/80" : "text-muted"}`}>{lead}</p>
         </FadeIn>
       )}
     </div>
@@ -125,7 +125,7 @@ export function CtaBand({ lines, text, children }: { lines: ReactNode[]; text: R
       <div className="mx-auto max-w-6xl px-6">
         <Reveal lines={lines} className={`mb-8 ${display} text-5xl text-white md:text-8xl`} />
         <FadeIn>
-          <p className="mb-10 max-w-xl text-lg text-white/60">{text}</p>
+          <p className="mb-10 max-w-xl text-lg text-white/80">{text}</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/contact" className={btnAccent}>
               Get in touch {arrow}

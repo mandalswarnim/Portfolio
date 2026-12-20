@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import FadeIn from "@/components/animations/FadeIn";
 import StaggerContainer from "@/components/animations/StaggerContainer";
@@ -17,11 +18,11 @@ import {
 } from "@/components/PageSections";
 import { CV_DOWNLOAD_NAME, CV_PATH, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "AI / software engineer in London. MSc Software Engineering (Distinction), University of West London. Builds voice agents, predictive models and full-stack apps.",
-};
+export const metadata: Metadata = pageMeta(
+  "About",
+  "AI / software engineer in London. MSc Software Engineering (Distinction), University of West London. Builds voice agents, predictive models and full-stack apps.",
+  "/about",
+);
 
 const skills = [
   { category: "Languages", items: ["Python", "TypeScript", "JavaScript", "SQL"] },

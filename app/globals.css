@@ -4,6 +4,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep focused and anchored content clear of the fixed 80px header. */
+  scroll-padding-top: 6rem;
   /* Non-static so framer-motion useScroll can measure element offsets. */
   position: relative;
 }

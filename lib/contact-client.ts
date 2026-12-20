@@ -8,12 +8,12 @@ export type EnquiryPayload = {
   subject: string;
   message: string;
   website: string; // honeypot
-  startedAt: number;
+  elapsedMs: number; // time spent on the form, measured on the visitor's own clock
   details?: Record<string, string>;
 };
 
 export const inputClass =
-  "w-full bg-background border border-divider rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:border-primary/50 transition-colors";
+  "w-full bg-background border border-divider rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-subtle focus:border-primary/50 transition-colors";
 export const labelClass = "block text-xs font-medium text-subtle uppercase tracking-wider mb-2";
 
 // Posts to /api/contact; throws an Error carrying a user-facing message.
@@ -42,14 +42,16 @@ type FormFields = Record<string, string> & { website: string };
 export function useEnquiryForm<T extends FormFields>(
   empty: T,
   source: string,
-  toPayload: (form: T) => Omit<EnquiryPayload, "website" | "startedAt">,
+  toPayload: (form: T) => Omit<EnquiryPayload, "website" | "elapsedMs">,
 ) {
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState("");
+  // performance.now() is monotonic and local, so a visitor's wrong system clock can't
+  // make a real message look like a bot (the server compares elapsed time, not timestamps).
   const startedAt = useRef(0);
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = performance.now();
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -60,7 +62,11 @@ export function useEnquiryForm<T extends FormFields>(
     setStatus("sending");
     setError("");
     try {
-      await submitEnquiry({ ...toPayload(form), website: form.website, startedAt: startedAt.current });
+      await submitEnquiry({
+        ...toPayload(form),
+        website: form.website,
+        elapsedMs: Math.round(performance.now() - startedAt.current),
+      });
       setStatus("success");
       track("contact_submitted", { source });
       setForm(empty);

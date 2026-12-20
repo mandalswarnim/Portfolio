@@ -13,6 +13,8 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
+  // Only a few /uav headings use it, so don't preload it on every page.
+  preload: false,
 });
 
 const archivo = Archivo_Black({
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
     }),
   },
   description:
-    "AI / software engineer in London building AI products that run in production: voice agents, predictive models and full-stack apps. MSc Software Engineering (Distinction), University of West London.",
+    "AI / software engineer in London building AI products that run in production: voice agents, predictive models and full-stack apps.",
   keywords:
     "Swarnim Mandal, Software Engineer, Full-Stack Developer, Machine Learning, AI, Data Analysis, Python, React, Django, TensorFlow, London",
   authors: [{ name: "Swarnim Mandal" }],
@@ -47,22 +49,33 @@ export const metadata: Metadata = {
     title: "Swarnim Mandal — AI / Software Engineer",
     description:
       "I build AI products that run in production: voice agents, predictive models and full-stack apps. London, UK.",
-    url: SITE_URL,
+    url: "/",
     siteName: "Swarnim Mandal",
     locale: "en_GB",
     type: "website",
   },
 };
 
+// Other pages' JSON-LD refers to this Person by its @id.
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
   name: "Swarnim Mandal",
   url: SITE_URL,
   jobTitle: "AI / Software Engineer",
   address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "University of West London" },
   sameAs: [GITHUB_URL, LINKEDIN_URL],
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "Swarnim Mandal",
+  url: SITE_URL,
+  publisher: { "@id": `${SITE_URL}/#person` },
 };
 
 export default function RootLayout({
@@ -72,12 +85,15 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-GB"
       data-scroll-behavior="smooth"
       className={`${playfair.variable} ${inter.variable} ${archivo.variable}`}
     >
       <body className="antialiased bg-background text-foreground font-sans">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([personJsonLd, websiteJsonLd]) }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-charcoal focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
