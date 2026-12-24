@@ -1,0 +1,94 @@
+/* TravelCard swap. One state change per chapter, then the browser does the rest:
+   the old card leaves quickly, the new one rises, unveils its screen, and its
+   caption lands last. The resting offset is the direction of travel, so going
+   back up the page plays the same move in reverse. The short delay before a card
+   enters also means chapters that are only passed through never flash up. */
+
+.card[data-state="next"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 28px;
+}
+.card[data-state="past"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -28px;
+}
+
+.shot,
+.zoom {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* First paint only: the plates come in just behind the portrait, which settles
+     itself. `scale` leaves Framer Motion's transform on the same element alone. */
+  .plate {
+    animation: plate 800ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+
+  .card {
+    transition:
+      opacity 320ms ease-out 60ms,
+      translate 650ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+      visibility 0s;
+  }
+  .card:not([data-state="active"]) {
+    transition:
+      opacity 280ms ease-in-out,
+      translate 300ms cubic-bezier(0.4, 0, 0.7, 1),
+      visibility 0s 300ms;
+  }
+
+  .shot {
+    clip-path: inset(0);
+    transition:
+      clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1) 150ms,
+      scale 800ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+  }
+  .caption {
+    transition:
+      opacity 300ms ease-out 420ms,
+      translate 350ms cubic-bezier(0.22, 1, 0.36, 1) 420ms;
+  }
+
+  /* Reset for the next entrance only once the card has gone. */
+  .card:not([data-state="active"]) .shot,
+  .card:not([data-state="active"]) .caption {
+    transition: all 0s 320ms;
+  }
+  .card:not([data-state="active"]) .shot {
+    scale: 1.04;
+  }
+  .card[data-state="next"] .shot {
+    clip-path: inset(0 0 100% 0);
+  }
+  .card[data-state="past"] .shot {
+    clip-path: inset(100% 0 0 0);
+  }
+  .card:not([data-state="active"]) .caption {
+    opacity: 0;
+    translate: 0 6px;
+  }
+
+  .zoom {
+    transition: scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .zoom {
+    scale: 1.02;
+  }
+}
+
+@keyframes plate {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BLOG_ENABLED, getPostBySlug, getAllPosts, renderPost } from "@/lib/blog";
 import YouTubeEmbed from "@/components/blog/YouTubeEmbed";
-import FadeIn from "@/components/animations/FadeIn";
+import Sequence from "@/components/animate-ui/editorial/Sequence";
+import { Enter, Step } from "@/components/animate-ui/editorial/Step";
 import TextReveal from "@/components/animations/TextReveal";
 import Chapters from "@/components/home/Chapters";
 import TrackedLink from "@/components/TrackedLink";
@@ -70,7 +71,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       />
       <article data-bg={CREAM} className="pb-28 pt-12 md:pt-16">
         <div className="mx-auto max-w-3xl px-6">
-          <FadeIn>
+          <Enter>
             <Link
               href="/blog"
               className="mb-12 inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-charcoal"
@@ -80,32 +81,30 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             <Eyebrow>
               {post.category} · <time dateTime={post.date}>{date}</time> · {post.readTime}
             </Eyebrow>
-          </FadeIn>
+          </Enter>
 
           <TextReveal
             delay={0.1}
             lines={[post.title]}
             className={`mb-8 ${display} text-3xl text-charcoal sm:text-5xl md:text-6xl`}
           />
-          <FadeIn delay={0.15}>
+          <Enter delay={0.25}>
             <p className="mb-14 text-lg leading-relaxed text-muted">{post.excerpt}</p>
-          </FadeIn>
+          </Enter>
 
-          <FadeIn delay={0.2}>
-            <div className="prose prose-stone max-w-none prose-headings:font-display prose-headings:uppercase prose-headings:tracking-normal prose-h2:mt-14 prose-h2:text-2xl md:prose-h2:text-3xl prose-img:mx-auto prose-img:max-h-[80vh] prose-img:w-auto prose-img:rounded-2xl prose-img:border prose-img:border-charcoal/10 prose-img:shadow-[0_24px_48px_-28px_rgba(30,30,30,0.45)]">
-              {renderPost(post.content).map((block, i) =>
-                block.kind === "html" ? (
-                  <div key={i} dangerouslySetInnerHTML={{ __html: block.html }} />
-                ) : (
-                  <YouTubeEmbed key={i} {...block} />
-                ),
-              )}
-            </div>
-          </FadeIn>
+          <div className="prose prose-stone max-w-none prose-headings:font-display prose-headings:uppercase prose-headings:tracking-normal prose-h2:mt-14 prose-h2:text-2xl md:prose-h2:text-3xl prose-img:mx-auto prose-img:max-h-[80vh] prose-img:w-auto prose-img:rounded-2xl prose-img:border prose-img:border-charcoal/10 prose-img:shadow-[0_24px_48px_-28px_rgba(30,30,30,0.45)]">
+            {renderPost(post.content).map((block, i) =>
+              block.kind === "html" ? (
+                <div key={i} dangerouslySetInnerHTML={{ __html: block.html }} />
+              ) : (
+                <YouTubeEmbed key={i} {...block} />
+              ),
+            )}
+          </div>
 
           {project && (
-            <FadeIn>
-              <aside className="mt-16 rounded-[2rem] bg-charcoal p-8 text-white md:p-10">
+            <Sequence>
+              <Step as="aside" className="mt-16 rounded-[2rem] bg-charcoal p-8 text-white md:p-10">
                 <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-white/50">
                   The project · {project.category}
                 </p>
@@ -135,8 +134,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     </TrackedLink>
                   )}
                 </div>
-              </aside>
-            </FadeIn>
+              </Step>
+            </Sequence>
           )}
         </div>
       </article>

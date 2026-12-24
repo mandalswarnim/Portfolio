@@ -15,7 +15,16 @@ export default function SmartLink({
 }) {
   return /^https?:\/\//.test(href) ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
-      {children}
+      {typeof children === "string" && children.endsWith("↗") ? (
+        <>
+          {children.slice(0, -1)}
+          <span className="motion-external" aria-hidden>
+            ↗
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </a>
   ) : (
     <Link href={href} className={className} onClick={onClick}>

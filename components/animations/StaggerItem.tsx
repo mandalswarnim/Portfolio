@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
+import { distance, duration, ease } from "./tokens";
+
 interface StaggerItemProps {
   children: ReactNode;
   className?: string;
@@ -12,13 +14,13 @@ export default function StaggerItem({ children, className = "" }: StaggerItemPro
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 0, y: distance.item },
         visible: {
           opacity: 1,
           y: 0,
           transition: {
-            duration: 0.5,
-            ease: [0.25, 0.4, 0.25, 1],
+            duration: duration.reveal,
+            ease,
           },
         },
       }}

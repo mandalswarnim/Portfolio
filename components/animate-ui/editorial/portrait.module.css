@@ -1,0 +1,80 @@
+/* Hero portrait entrance: card, then badge and tag, all still by 1.2s.
+
+   Plays from the first paint. When the portrait starts below the fold (phones),
+   useSequence arms the wrapper; dropping `animation` there and giving it back
+   on reveal restarts the same entrance in view. Nothing is hidden without JS. */
+
+.tagMask {
+  display: block;
+  overflow: hidden;
+}
+.tag {
+  display: block;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .card {
+    /* Moves but never fades: it is the largest thing on the page, so it should paint at once. */
+    animation: settle 900ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
+  }
+  .badge {
+    animation: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 700ms backwards;
+  }
+  .tag {
+    animation: unmask 550ms cubic-bezier(0.22, 1, 0.36, 1) 650ms backwards;
+  }
+
+  [data-seq="armed"] :is(.card, .badge, .tag) {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* Scroll parallax, at most 16px either way, off the main thread and right from the
+     first paint. Browsers without scroll timelines simply keep the card still. */
+  @supports (animation-timeline: view()) {
+    .parallax {
+      animation: pass linear both;
+      animation-timeline: view();
+    }
+    /* Beside the hero the card is pinned, so its own position never changes:
+       follow the first screen of page scroll instead, starting from rest. */
+    @media (min-width: 1024px) {
+      .parallax {
+        animation: lift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: 0.965;
+    translate: 0 24px;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes unmask {
+  from {
+    translate: 0 110%;
+  }
+}
+@keyframes pass {
+  from {
+    translate: 0 16px;
+  }
+  to {
+    translate: 0 -16px;
+  }
+}
+@keyframes lift {
+  to {
+    translate: 0 -16px;
+  }
+}

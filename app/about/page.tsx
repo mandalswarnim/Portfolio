@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import FadeIn from "@/components/animations/FadeIn";
-import StaggerContainer from "@/components/animations/StaggerContainer";
-import StaggerItem from "@/components/animations/StaggerItem";
+import type { CSSProperties } from "react";
+import cards from "@/components/animate-ui/editorial/cards.module.css";
+import Sequence from "@/components/animate-ui/editorial/Sequence";
+import { Enter, Step, Words } from "@/components/animate-ui/editorial/Step";
 import Chapters from "@/components/home/Chapters";
 import {
   btnDark,
@@ -177,18 +178,23 @@ export default function About() {
         eyebrow="About · London, UK"
         lines={["Swarnim", "Mandal"]}
         lead={
-          <>
+          <Enter as="span" delay={0.3} className="block">
             AI / software engineer in London. I build AI products that run in production, and the well-tested backend
             and front-end work around them. MSc Software Engineering with Distinction from the University of West
             London.
-          </>
+          </Enter>
         }
         aside={
-          <div className="rounded-[2rem] border border-charcoal/10 bg-white p-8 shadow-[0_24px_48px_-32px_rgba(30,30,30,0.35)]">
-            {facts.map((item) => (
+          <Enter
+            delay={0.25}
+            kind="settle"
+            className="rounded-[2rem] border border-charcoal/10 bg-white p-8 shadow-[0_24px_48px_-32px_rgba(30,30,30,0.35)]"
+          >
+            {facts.map((item, i) => (
               <div
                 key={item.label}
-                className="flex items-start justify-between gap-4 border-b border-charcoal/10 py-4 first:pt-0 last:border-0 last:pb-0"
+                style={{ "--i": i } as CSSProperties}
+                className={`flex items-start justify-between gap-4 border-b border-charcoal/10 py-4 first:pt-0 last:border-0 last:pb-0 ${cards.row}`}
               >
                 <span className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">{item.label}</span>
                 {item.href ? (
@@ -206,17 +212,21 @@ export default function About() {
                 )}
               </div>
             ))}
-          </div>
+          </Enter>
         }
       >
         {CV_PATH && (
-          <a href={CV_PATH} download={CV_DOWNLOAD_NAME} className={btnDark}>
-            Download CV <span aria-hidden>↓</span>
-          </a>
+          <Enter delay={0.38} className="flex">
+            <a href={CV_PATH} download={CV_DOWNLOAD_NAME} className={btnDark}>
+              Download CV <span aria-hidden>↓</span>
+            </a>
+          </Enter>
         )}
-        <Link href="/work" className={btnOutlineDark}>
-          See my work
-        </Link>
+        <Enter delay={0.44} className="flex">
+          <Link href="/work" className={btnOutlineDark}>
+            See my work
+          </Link>
+        </Enter>
       </PageHero>
 
       {/* ── Story ────────────────────────────────────────── */}
@@ -225,8 +235,8 @@ export default function About() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHead eyebrow="01 / Story" lines={["My", "story"]} className="" />
           </div>
-          <FadeIn>
-            <div className="space-y-6 text-lg leading-relaxed text-charcoal/75">
+          <Sequence>
+            <Step className="space-y-6 text-lg leading-relaxed text-charcoal/75">
               <p>
                 I grew up in Pokhara, Nepal, studied Computer Science in India, and moved to London in early 2025 for an
                 MSc in Software Engineering at the University of West London, which I finished with a Distinction in
@@ -266,8 +276,8 @@ export default function About() {
                 What I&apos;m after now is a junior or graduate role building software, whether that&apos;s backend,
                 full-stack or AI applications, where I can keep shipping things people use.
               </p>
-            </div>
-          </FadeIn>
+            </Step>
+          </Sequence>
         </div>
       </section>
 
@@ -275,28 +285,31 @@ export default function About() {
       <section data-bg={CHARCOAL} className="py-28">
         <div className="mx-auto max-w-6xl px-6">
           <SectionHead light eyebrow="02 / Toolkit" lines={["Skills &", "technologies"]} />
-          <StaggerContainer className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* One sequence per card: they stagger across a row, and play one at a time when stacked. */}
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {skills.map((group, i) => (
-              <StaggerItem key={group.category} className="h-full">
-                <div
-                  className={`flex h-full flex-col rounded-[2rem] p-8 transition-transform duration-500 ease-out hover:-translate-y-2 ${SKILL_TONES[i % SKILL_TONES.length].card}`}
-                >
-                  <span className="mb-10 font-mono text-sm opacity-60">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className={`mb-5 ${display} text-2xl`}>{group.category}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {group.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className={`rounded-full border px-3 py-1 text-xs opacity-90 ${SKILL_TONES[i % SKILL_TONES.length].chip}`}
-                      >
-                        {skill}
-                      </span>
-                    ))}
+              <Sequence key={group.category}>
+                <Step i={i % 3} className="h-full">
+                  <div
+                    className={`flex h-full flex-col rounded-[2rem] p-8 ${cards.lift} ${SKILL_TONES[i % SKILL_TONES.length].card}`}
+                  >
+                    <span className="mb-10 font-mono text-sm opacity-60">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className={`mb-5 ${display} text-2xl`}>{group.category}</h3>
+                    <div className={`flex flex-wrap gap-2 ${cards.after}`}>
+                      {group.items.map((skill) => (
+                        <span
+                          key={skill}
+                          className={`rounded-full border px-3 py-1 text-xs opacity-90 ${SKILL_TONES[i % SKILL_TONES.length].chip}`}
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </StaggerItem>
+                </Step>
+              </Sequence>
             ))}
-          </StaggerContainer>
+          </div>
         </div>
       </section>
 
@@ -306,35 +319,38 @@ export default function About() {
           <SectionHead eyebrow="03 / Path" lines={["Experience &", "education"]} />
           <div className="border-t border-charcoal/15">
             {timeline.map((item, i) => (
-              <FadeIn key={i} delay={Math.min(i, 4) * 0.05}>
-                <div className="grid gap-4 border-b border-charcoal/15 py-10 md:grid-cols-[220px_1fr] md:gap-10">
-                  <div className="flex flex-row flex-wrap items-center gap-3 md:flex-col md:items-start">
-                    <span className="font-mono text-xs uppercase tracking-[0.15em] text-subtle">{item.period}</span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        item.type === "education" ? "bg-accent text-charcoal" : "bg-charcoal/5 text-charcoal/70"
-                      }`}
-                    >
-                      {item.type === "education" ? "Education" : "Work"}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className={`${display} text-2xl text-charcoal md:text-3xl`}>{item.role}</h3>
-                    <p className="mt-2 text-sm">
-                      <span className="font-semibold text-primary">{item.org}</span>
-                      <span className="text-subtle"> · {item.location}</span>
-                    </p>
-                    <ul className="mt-5 space-y-2">
-                      {item.points.map((point, pi) => (
-                        <li key={pi} className="flex gap-3 text-[15px] leading-relaxed text-muted">
-                          <span className="mt-2.5 h-1 w-3 shrink-0 rounded-full bg-primary/40" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+              <Sequence
+                key={i}
+                className="grid gap-4 border-b border-charcoal/15 py-10 md:grid-cols-[220px_1fr] md:gap-10"
+              >
+                <Step className="flex flex-row flex-wrap items-center gap-3 md:flex-col md:items-start">
+                  <span className="font-mono text-xs uppercase tracking-[0.15em] text-subtle">{item.period}</span>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      item.type === "education" ? "bg-accent text-charcoal" : "bg-charcoal/5 text-charcoal/70"
+                    }`}
+                  >
+                    {item.type === "education" ? "Education" : "Work"}
+                  </span>
+                </Step>
+                <div>
+                  <h3 className={`${display} text-2xl text-charcoal md:text-3xl`}>
+                    <Words text={item.role} i={1} />
+                  </h3>
+                  <Step as="p" i={2} className="mt-2 text-sm">
+                    <span className="font-semibold text-primary">{item.org}</span>
+                    <span className="text-subtle"> · {item.location}</span>
+                  </Step>
+                  <Step as="ul" i={3} className="mt-5 space-y-2">
+                    {item.points.map((point, pi) => (
+                      <li key={pi} className="flex gap-3 text-[15px] leading-relaxed text-muted">
+                        <span className="mt-2.5 h-1 w-3 shrink-0 rounded-full bg-primary/40" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </Step>
                 </div>
-              </FadeIn>
+              </Sequence>
             ))}
           </div>
         </div>

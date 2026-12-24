@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
+import "@/components/animate-ui/shared/controls.css";
+import { duration, ease } from "@/components/animations/tokens";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/animations/MotionProvider";
@@ -78,6 +80,14 @@ const websiteJsonLd = {
   publisher: { "@id": `${SITE_URL}/#person` },
 };
 
+// Pass the same timing values to CSS interactions without a client effect.
+const motionStyle = {
+  "--ease-out": `cubic-bezier(${ease.join(",")})`,
+  "--duration-micro": `${duration.micro}s`,
+  "--duration-standard": `${duration.standard}s`,
+  "--duration-headline": `${duration.headline}s`,
+} as React.CSSProperties;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -86,6 +96,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
+      style={motionStyle}
       data-scroll-behavior="smooth"
       className={`${playfair.variable} ${inter.variable} ${archivo.variable}`}
     >

@@ -1,8 +1,11 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import styles from "@/components/animate-ui/editorial/portrait.module.css";
+import usePointerDrift from "@/components/animate-ui/editorial/usePointerDrift";
+import useSequence from "@/components/animate-ui/editorial/useSequence";
 
 /**
  * Home hero portrait: a short clip of Swarnim turning to camera, played once
@@ -10,6 +13,10 @@ import { useEffect, useRef, useState } from "react";
  * on touch screens) and reveals the real footage underneath. Characters
  * scramble into place on load, with the odd scanline glitch. Visitors who
  * prefer reduced motion get the plain still.
+ *
+ * The card settles in with CSS (portrait.module.css) and leans a few pixels
+ * toward the mouse. The border light and scan bar make one pass with the intro,
+ * then rest: only the ASCII itself keeps moving.
  */
 
 // public/hero/: portrait.mp4 (4:5), portrait-start.jpg (its first frame,
@@ -19,6 +26,13 @@ const PLAY_DELAY = 700; // ms, so the turn lands as the ASCII settles
 const RAMP = " .,:;-=+*cxoO0#%@"; // dark → bright
 const NOISE = "01<>/\\|{}[]#$%&*+=?";
 const FPS = 30;
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (onChange: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
 
 /**
  * `active` is false while the card is hidden behind another chapter's card (it stays
@@ -32,14 +46,23 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const reduced = useReducedMotion() ?? false;
+  const ringRef = useRef<HTMLDivElement>(null);
+  const scanRef = useRef<HTMLDivElement>(null);
+  // Only decides whether the canvas runs. The markup is the same either way and CSS
+  // picks the still or the live layers, so there is no hydration mismatch or flash.
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
   const [hovering, setHovering] = useState(false);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [30, -30]);
+  useSequence(ref);
+  const drift = usePointerDrift(ref, active);
 
   useEffect(() => {
-    if (reduced) return;
+    // `reduced` is still the server's value on the first run after hydration.
+    if (reduced || window.matchMedia(REDUCED).matches) return;
 
     const stage = stageRef.current!;
     const canvas = canvasRef.current!;
@@ -65,10 +88,10 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     const lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 };
 
     const resize = () => {
-      const rect = stage.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = rect.width;
-      H = rect.height;
+      // Layout size: the card may be mid-entrance, slightly scaled down.
+      W = stage.offsetWidth;
+      H = stage.offsetHeight;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -175,7 +198,14 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     // Touch screens: once the turn finishes, the lens opens from the face to
     // show the real footage, holds, then closes back to ASCII.
     let revealAt = -1;
+    let pointer: { x: number; y: number } | null = null; // viewport coordinates
     const updateLens = (t: number) => {
+      if (pointer) {
+        // Measured every frame, so the lens stays under the cursor while the card drifts.
+        const rect = stage.getBoundingClientRect();
+        lens.tx = (pointer.x - rect.left) * (W / rect.width);
+        lens.ty = (pointer.y - rect.top) * (H / rect.height);
+      }
       if (!canHover) {
         const phase = revealAt < 0 ? -1 : t - revealAt;
         lens.tx = W * 0.5;
@@ -192,12 +222,11 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     };
 
     const onMove = (e: PointerEvent) => {
-      const rect = stage.getBoundingClientRect();
-      lens.tx = e.clientX - rect.left;
-      lens.ty = e.clientY - rect.top;
+      pointer = { x: e.clientX, y: e.clientY };
       lens.tr = Math.min(W, H) * 0.24;
     };
     const onLeave = () => {
+      pointer = null;
       lens.tr = 0;
     };
     if (canHover) {
@@ -238,6 +267,22 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     // where the card sits below the fold, it happens in view. Pausing
     // off-screen resumes from the same point.
     let playTimer: ReturnType<typeof setTimeout> | undefined;
+    let mostlyVisible = false;
+    let clipDue = false; // the clip's turn came while the card was hidden
+    const playClip = () => {
+      clipDue = !visible || !activeRef.current || document.hidden;
+      if (clipDue) return;
+      video.muted = true; // iOS only autoplays when the property is set
+      video.currentTime = 0;
+      video.play().catch((e: DOMException) => {
+        if (e.name === "AbortError") {
+          clipDue = video.paused; // stopped before it began, not refused: try again on return
+          return;
+        }
+        blocked = true;
+        showEndFrame();
+      });
+    };
     const intro = () => {
       t0 = performance.now();
       revealAt = -1;
@@ -245,15 +290,10 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
       glitchEnd = 0;
       rowShift.fill(0);
       clearTimeout(playTimer);
-      playTimer = setTimeout(() => {
-        if (!visible || document.hidden) return;
-        video.muted = true; // iOS only autoplays when the property is set
-        video.currentTime = 0;
-        video.play().catch(() => {
-          blocked = true;
-          showEndFrame();
-        });
-      }, PLAY_DELAY);
+      playTimer = setTimeout(playClip, PLAY_DELAY);
+      const once = { duration: 2400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+      ringRef.current?.animate({ rotate: ["0deg", "360deg"] }, once);
+      scanRef.current?.animate({ translate: ["0 -120%", "0 920%"] }, { ...once, easing: "ease-in-out" });
     };
     // Touch screens: tap the card to replay the whole sequence.
     const onTap = () => {
@@ -265,7 +305,9 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
 
     const start = () => {
       if (raf || !visible || !activeRef.current || document.hidden) return;
-      if (!video.ended && video.currentTime > 0) video.play().catch(() => {});
+      if (t0 < 0 && mostlyVisible) intro();
+      if (clipDue) playClip();
+      else if (!video.ended && video.currentTime > 0) video.play().catch(() => {});
       raf = requestAnimationFrame(loop);
     };
     const stop = () => {
@@ -277,12 +319,13 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        mostlyVisible = entry.intersectionRatio >= 0.5;
         // Start fetching the clip once this copy is actually on screen, so its first
         // frame is ready for the intro's scramble.
         if (visible && video.preload !== "auto") video.preload = "auto";
         if (visible) start();
         else stop();
-        if (t0 < 0 && activeRef.current && entry.intersectionRatio >= 0.5) intro();
+        if (t0 < 0 && activeRef.current && mostlyVisible) intro();
       },
       { threshold: [0, 0.5] },
     );
@@ -321,168 +364,134 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
   const asciiMask = "radial-gradient(circle var(--lr) at var(--lx) var(--ly), transparent 45%, #000 100%)";
 
   return (
-    <motion.div ref={ref} style={{ y }} className="relative max-w-md mx-auto lg:ml-auto">
-      {/* Soft blue glow behind the card */}
-      <div
-        aria-hidden
-        className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(45,95,163,0.45),transparent)] blur-2xl"
-      />
-
-      {/* Rotating gradient border */}
-      <div className="relative rounded-2xl p-px overflow-hidden shadow-[0_30px_80px_-24px_rgba(20,40,80,0.7)]">
-        <motion.div
-          aria-hidden
-          animate={reduced ? undefined : { rotate: 360 }}
-          transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
-          className="absolute -inset-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,#5AA0FF_60deg,transparent_120deg,transparent_200deg,#2D5FA3_260deg,transparent_320deg)]"
-        />
-
-        <div
-          ref={stageRef}
-          onPointerEnter={() => setHovering(true)}
-          onPointerLeave={() => setHovering(false)}
-          className="relative aspect-[4/5] rounded-[15px] overflow-hidden bg-[#06080C] cursor-crosshair"
-          style={{ ["--lx" as string]: "50%", ["--ly" as string]: "40%", ["--lr" as string]: "0px" }}
-        >
-          {reduced ? (
-            <Image
-              src={`${SRC}.jpg`}
-              alt="Swarnim Mandal"
-              fill
-              preload
-              sizes="(min-width: 640px) 448px, 100vw"
-              className="object-cover"
-            />
-          ) : (
-            /* Real footage (revealed through the lens) */
-            <video
-              ref={videoRef}
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ maskImage: lensMask, WebkitMaskImage: lensMask }}
-              poster={`${SRC}-start.jpg`}
-              muted
-              playsInline
-              // Fetched once the card is on screen (see the IntersectionObserver), not during
-              // the initial page load: the page renders two copies, one of them display:none.
-              preload="none"
-              aria-label="Swarnim Mandal"
-            >
-              <source src={`${SRC}.mp4`} type="video/mp4" />
-            </video>
-          )}
-
-          {!reduced && (
-            <>
-              <canvas
-                ref={canvasRef}
-                aria-hidden
-                className="absolute inset-0 h-full w-full [filter:drop-shadow(0_0_6px_rgba(90,160,255,0.45))]"
-                style={{ maskImage: asciiMask, WebkitMaskImage: asciiMask }}
-              />
-
-              {/* Lens ring */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute rounded-full border border-[#5AA0FF]/50 shadow-[0_0_24px_rgba(90,160,255,0.35)]"
-                style={{
-                  left: "var(--lx)",
-                  top: "var(--ly)",
-                  width: "calc(var(--lr) * 1.5)",
-                  height: "calc(var(--lr) * 1.5)",
-                  transform: "translate(-50%, -50%)",
-                }}
-              />
-
-              {/* Scanlines + moving scan bar */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgba(0,0,0,0.28)_0px,rgba(0,0,0,0.28)_1px,transparent_1px,transparent_3px)]"
-              />
-              <motion.div
-                aria-hidden
-                initial={{ top: "-15%" }}
-                animate={{ top: "110%" }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "linear", repeatDelay: 1.5 }}
-                className="pointer-events-none absolute inset-x-0 h-[12%] bg-gradient-to-b from-transparent via-[#5AA0FF]/10 to-transparent"
-              />
-            </>
-          )}
-
-          {/* HUD */}
+    <div ref={ref} className={`${styles.parallax} relative max-w-md mx-auto lg:ml-auto`}>
+      <motion.div style={drift} className="relative">
+        <div className={styles.card}>
+          {/* Soft blue glow behind the card */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 font-mono text-[10px] tracking-widest text-[#8EC1FF]/80"
-          >
-            {/* Corner brackets */}
-            <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-[#8EC1FF]/60" />
-            <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-[#8EC1FF]/60" />
-            <span className="absolute left-3 bottom-3 h-4 w-4 border-l border-b border-[#8EC1FF]/60" />
-            <span className="absolute right-3 bottom-3 h-4 w-4 border-r border-b border-[#8EC1FF]/60" />
+            className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(45,95,163,0.45),transparent)] blur-2xl"
+          />
 
-            <div className="absolute left-6 top-5 flex items-center gap-2">
-              <motion.span
-                animate={reduced ? undefined : { opacity: [1, 0.2, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity }}
-                className="h-1.5 w-1.5 rounded-full bg-[#FF4D5E] shadow-[0_0_8px_#FF4D5E]"
+          {/* Gradient border, turned once by the intro */}
+          <div className="relative rounded-2xl p-px overflow-hidden shadow-[0_30px_80px_-24px_rgba(20,40,80,0.7)]">
+            <div
+              ref={ringRef}
+              aria-hidden
+              className="absolute -inset-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,#5AA0FF_60deg,transparent_120deg,transparent_200deg,#2D5FA3_260deg,transparent_320deg)]"
+            />
+
+            <div
+              ref={stageRef}
+              onPointerEnter={() => setHovering(true)}
+              onPointerLeave={() => setHovering(false)}
+              className="relative aspect-[4/5] rounded-[15px] overflow-hidden bg-[#06080C] cursor-crosshair"
+              style={{ ["--lx" as string]: "50%", ["--ly" as string]: "40%", ["--lr" as string]: "0px" }}
+            >
+              {/* Reduced motion: the plain still. Lazy, so it is never fetched while display: none. */}
+              <Image
+                src={`${SRC}.jpg`}
+                alt="Swarnim Mandal"
+                fill
+                loading="lazy"
+                sizes="(min-width: 640px) 448px, 100vw"
+                className="hidden object-cover motion-reduce:block"
               />
-              SM//01
-            </div>
-            {!reduced && (
-              <div
-                className={`absolute right-6 top-5 transition-opacity duration-500 ${hovering ? "opacity-0" : "opacity-80"} hidden [@media(hover:hover)]:block`}
-              >
-                HOVER TO DECODE
-              </div>
-            )}
-            {!reduced && (
-              <div className="absolute right-6 top-5 opacity-80 [@media(hover:hover)]:hidden">TAP TO REPLAY</div>
-            )}
 
-            <div className="absolute left-6 bottom-5">
-              <TypedTag text="AI / SOFTWARE ENGINEER" disabled={reduced} />
+              <div className="motion-reduce:hidden">
+                {/* Real footage (revealed through the lens) */}
+                <video
+                  ref={videoRef}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ maskImage: lensMask, WebkitMaskImage: lensMask }}
+                  poster={`${SRC}-start.jpg`}
+                  muted
+                  playsInline
+                  // Fetched once the card is on screen (see the IntersectionObserver), not during
+                  // the initial page load: the page renders two copies, one of them display:none.
+                  preload="none"
+                  aria-label="Swarnim Mandal"
+                >
+                  <source src={`${SRC}.mp4`} type="video/mp4" />
+                </video>
+
+                <canvas
+                  ref={canvasRef}
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full [filter:drop-shadow(0_0_6px_rgba(90,160,255,0.45))]"
+                  style={{ maskImage: asciiMask, WebkitMaskImage: asciiMask }}
+                />
+
+                {/* Lens ring */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute rounded-full border border-[#5AA0FF]/50 shadow-[0_0_24px_rgba(90,160,255,0.35)]"
+                  style={{
+                    left: "var(--lx)",
+                    top: "var(--ly)",
+                    width: "calc(var(--lr) * 1.5)",
+                    height: "calc(var(--lr) * 1.5)",
+                    transform: "translate(-50%, -50%)",
+                  }}
+                />
+
+                {/* Scanlines + scan bar, parked above the frame until the intro sweeps it down once */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgba(0,0,0,0.28)_0px,rgba(0,0,0,0.28)_1px,transparent_1px,transparent_3px)]"
+                />
+                <div
+                  ref={scanRef}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-transparent via-[#5AA0FF]/10 to-transparent [translate:0_-120%]"
+                />
+              </div>
+
+              {/* HUD */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 font-mono text-[10px] tracking-widest text-[#8EC1FF]/80"
+              >
+                {/* Corner brackets */}
+                <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-[#8EC1FF]/60" />
+                <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-[#8EC1FF]/60" />
+                <span className="absolute left-3 bottom-3 h-4 w-4 border-l border-b border-[#8EC1FF]/60" />
+                <span className="absolute right-3 bottom-3 h-4 w-4 border-r border-b border-[#8EC1FF]/60" />
+
+                <div className="absolute left-6 top-5 flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D5E] shadow-[0_0_8px_#FF4D5E]" />
+                  SM//01
+                </div>
+                <div className="motion-reduce:hidden">
+                  <div
+                    className={`absolute right-6 top-5 transition-opacity duration-500 ${hovering ? "opacity-0" : "opacity-80"} hidden [@media(hover:hover)]:block`}
+                  >
+                    HOVER TO DECODE
+                  </div>
+                  <div className="absolute right-6 top-5 opacity-80 [@media(hover:hover)]:hidden">TAP TO REPLAY</div>
+                </div>
+
+                <div className="absolute left-6 bottom-5">
+                  <span className={styles.tagMask}>
+                    <span className={`${styles.tag} text-[11px] text-white/90`}>
+                      <span className="text-[#5AA0FF]">&gt; </span>
+                      AI / SOFTWARE ENGINEER
+                      <span className="ml-0.5 inline-block w-[0.6em] bg-[#5AA0FF] text-transparent">_</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-4 -right-4 bg-background border border-divider rounded-xl px-4 py-3 shadow-sm"
-      >
-        <p className="text-xs text-subtle">Based in</p>
-        <p className="text-sm font-medium text-foreground">London, United Kingdom</p>
+        <div
+          className={`${styles.badge} absolute -bottom-4 -right-4 bg-background border border-divider rounded-xl px-4 py-3 shadow-sm`}
+        >
+          <p className="text-xs text-subtle">Based in</p>
+          <p className="text-sm font-medium text-foreground">London, United Kingdom</p>
+        </div>
       </motion.div>
-    </motion.div>
-  );
-}
-
-/** Terminal-style tag that types itself out, with a blinking caret. */
-function TypedTag({ text, disabled }: { text: string; disabled: boolean }) {
-  const [n, setN] = useState(disabled ? text.length : 0);
-
-  useEffect(() => {
-    if (disabled) return;
-    let i = 0;
-    let id: ReturnType<typeof setInterval>;
-    const delay = setTimeout(() => {
-      id = setInterval(() => {
-        i += 1;
-        setN(i);
-        if (i >= text.length) clearInterval(id);
-      }, 55);
-    }, 1400);
-    return () => {
-      clearTimeout(delay);
-      clearInterval(id);
-    };
-  }, [text, disabled]);
-
-  return (
-    <span className="text-[11px] text-white/90">
-      <span className="text-[#5AA0FF]">&gt; </span>
-      {text.slice(0, n)}
-      <span className="ml-0.5 inline-block w-[0.6em] animate-pulse bg-[#5AA0FF] text-transparent">_</span>
-    </span>
+    </div>
   );
 }

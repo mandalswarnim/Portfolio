@@ -1,0 +1,101 @@
+.motion-pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.motion-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.09;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.motion-arrow,
+.motion-external {
+  display: inline-block;
+}
+
+.motion-cta:focus-visible {
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #faf8f4;
+}
+
+.motion-pill:focus-visible {
+  border-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-pill:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+  .motion-pill:hover:not(:disabled)::before {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-cta {
+    transition-property: border-color, outline-offset, scale, translate;
+    transition-timing-function: var(--ease-out);
+    transition-duration: var(--duration-micro);
+  }
+
+  .motion-card {
+    transition:
+      box-shadow var(--duration-standard) var(--ease-out),
+      translate var(--duration-standard) var(--ease-out);
+  }
+
+  .motion-card:focus-within {
+    box-shadow: 0 16px 36px -20px rgb(30 30 30 / 30%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .motion-pill::before,
+  .motion-roll {
+    transition: transform var(--duration-standard) var(--ease-out);
+  }
+
+  .motion-arrow,
+  .motion-external,
+  .motion-pill[download] > span[aria-hidden] {
+    transition: transform var(--duration-micro) var(--ease-out);
+  }
+
+  .motion-cta:active:not(:disabled) {
+    scale: 0.975;
+  }
+
+  .motion-magnetic:hover:not(:focus-visible) {
+    translate: var(--pull, 0 0);
+  }
+
+  .motion-cta:is(:hover, :focus-visible) .motion-roll {
+    transform: translateY(-100%);
+  }
+
+  :is(a, button):is(:hover, :focus-visible) .motion-arrow {
+    transform: translateX(3px);
+  }
+
+  a:is(:hover, :focus-visible) .motion-external {
+    transform: translate(2px, -2px);
+  }
+
+  .motion-pill[download]:is(:hover, :focus-visible) > span[aria-hidden] {
+    transform: translateY(2px);
+  }
+
+  .motion-card:hover {
+    translate: 0 -4px;
+    box-shadow: 0 20px 42px -22px rgb(30 30 30 / 35%);
+  }
+}

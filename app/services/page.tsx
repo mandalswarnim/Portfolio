@@ -3,11 +3,10 @@ import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import BookingButton from "@/components/BookingButton";
-import FadeIn from "@/components/animations/FadeIn";
-import StaggerContainer from "@/components/animations/StaggerContainer";
-import StaggerItem from "@/components/animations/StaggerItem";
+import cards from "@/components/animate-ui/editorial/cards.module.css";
+import Sequence from "@/components/animate-ui/editorial/Sequence";
+import { Enter, MaskLines, Shot, Step, zoomHost } from "@/components/animate-ui/editorial/Step";
 import Chapters from "@/components/home/Chapters";
-import Reveal from "@/components/home/Reveal";
 import TrackedLink from "@/components/TrackedLink";
 import {
   arrow,
@@ -88,77 +87,89 @@ export default function Services() {
         eyebrow="Services"
         lines={["What I", "offer"]}
         lead={
-          <>
+          <Enter as="span" delay={0.3} className="block">
             An AI receptionist that answers your business calls so you don&apos;t lose bookings while you&apos;re busy
             or closed, and StaffScout, a sales agent you text to find the London venues that need staff this week.
-          </>
+          </Enter>
         }
       >
-        <a href="#receptionist" className={btnOutlineDark}>
-          AI Receptionist ↓
-        </a>
-        <a href="#staffscout" className={btnOutlineDark}>
-          StaffScout ↓
-        </a>
+        <Enter delay={0.38} className="flex">
+          <a href="#receptionist" className={btnOutlineDark}>
+            AI Receptionist ↓
+          </a>
+        </Enter>
+        <Enter delay={0.44} className="flex">
+          <a href="#staffscout" className={btnOutlineDark}>
+            StaffScout ↓
+          </a>
+        </Enter>
       </PageHero>
 
       {/* ── AI Receptionist ──────────────────────────────── */}
       <section id="receptionist" data-bg={CHARCOAL} className="scroll-mt-20 py-28 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-2">
           <div>
-            <FadeIn>
-              <Eyebrow light>01 / Conversational AI</Eyebrow>
-            </FadeIn>
-            <Reveal lines={["AI", "Receptionist"]} className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`} />
-            <FadeIn delay={0.1}>
-              <p className="mb-8 text-lg leading-relaxed text-white/80">
+            <Sequence>
+              <Step>
+                <Eyebrow light>01 / Conversational AI</Eyebrow>
+              </Step>
+              <h2 className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`}>
+                <MaskLines lines={["AI", "Receptionist"]} i={1} />
+              </h2>
+              <Step as="p" i={3} className="mb-8 text-lg leading-relaxed text-white/80">
                 A real-time voice agent built on Twilio, OpenAI and Deepgram. It picks up when you can&apos;t, has a
                 natural conversation with the caller, and sends you everything you need to call them back or confirm the
                 booking.
-              </p>
+              </Step>
+            </Sequence>
+            <Sequence>
               <ul className="mb-10 space-y-3">
-                {receptionistPoints.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-white/85">
+                {receptionistPoints.map((item, i) => (
+                  <Step as="li" i={i + 3} key={item} className="flex items-start gap-3 text-white/85">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-charcoal">
                       ✓
                     </span>
                     {item}
-                  </li>
+                  </Step>
                 ))}
               </ul>
-              <div className="flex flex-wrap gap-3">
+              <Step i={7} className="flex flex-wrap gap-3">
                 <Link href="/ai-receptionist" className={btnAccent}>
                   See how it works {arrow}
                 </Link>
                 <BookingButton source="services" className={btnOutlineLight} />
-              </div>
-            </FadeIn>
+              </Step>
+            </Sequence>
           </div>
 
-          <FadeIn delay={0.15} direction="left">
-            <Link
-              href="/ai-receptionist"
-              className="block overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] transition-transform duration-500 hover:-translate-y-1"
-            >
-              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="ml-3 truncate font-mono text-[11px] text-white/80">
-                  swarnimmandal.me/ai-receptionist
-                </span>
-              </div>
-              <div className="relative aspect-[16/10]">
-                <Image
-                  src="/home/receptionist.jpg"
-                  alt="AI Receptionist landing page"
-                  fill
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="object-cover object-top"
-                />
-              </div>
-            </Link>
-          </FadeIn>
+          <Sequence className="min-w-0">
+            <Step i={2}>
+              <Link
+                href="/ai-receptionist"
+                className={`block overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] ${cards.lift} ${zoomHost}`}
+              >
+                <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="ml-3 truncate font-mono text-[11px] text-white/80">
+                    swarnimmandal.me/ai-receptionist
+                  </span>
+                </div>
+                <div className="relative aspect-[16/10]">
+                  <Shot i={3}>
+                    <Image
+                      src="/home/receptionist.jpg"
+                      alt="AI Receptionist landing page"
+                      fill
+                      sizes="(min-width: 1024px) 560px, 100vw"
+                      className="object-cover object-top"
+                    />
+                  </Shot>
+                </div>
+              </Link>
+            </Step>
+          </Sequence>
         </div>
       </section>
 
@@ -170,27 +181,31 @@ export default function Services() {
         />
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-2">
           <div>
-            <FadeIn>
-              <Eyebrow light>02 / AI Agents</Eyebrow>
-            </FadeIn>
-            <Reveal lines={["StaffScout"]} className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`} />
-            <FadeIn delay={0.1}>
-              <p className="mb-8 text-lg leading-relaxed text-white/80">
+            <Sequence>
+              <Step>
+                <Eyebrow light>02 / AI Agents</Eyebrow>
+              </Step>
+              <h2 className={`mb-6 ${display} text-4xl sm:text-5xl md:text-6xl`}>
+                <MaskLines lines={["StaffScout"]} i={1} />
+              </h2>
+              <Step as="p" i={2} className="mb-8 text-lg leading-relaxed text-white/80">
                 A sales agent for small hospitality and security staffing agencies. Supplying staff isn&apos;t the hard
                 part, finding clients is. Text StaffScout something like &ldquo;hotels hiring chefs&rdquo; and it comes
                 back with the venues that need people this week.
-              </p>
+              </Step>
+            </Sequence>
+            <Sequence>
               <ul className="mb-10 space-y-3">
-                {staffscoutPoints.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-white/90">
+                {staffscoutPoints.map((item, i) => (
+                  <Step as="li" i={i + 3} key={item} className="flex items-start gap-3 text-white/90">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-charcoal">
                       ✓
                     </span>
                     {item}
-                  </li>
+                  </Step>
                 ))}
               </ul>
-              <div className="flex flex-wrap gap-3">
+              <Step i={7} className="flex flex-wrap gap-3">
                 <TrackedLink
                   href={STAFFSCOUT_URL}
                   product="StaffScout"
@@ -209,37 +224,41 @@ export default function Services() {
                 >
                   Read the story
                 </TrackedLink>
-              </div>
-            </FadeIn>
+              </Step>
+            </Sequence>
           </div>
 
-          <FadeIn delay={0.15} direction="left">
-            <a
-              href={withUtm(STAFFSCOUT_URL, "services")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] transition-transform duration-500 hover:-translate-y-1"
-            >
-              <div className="flex items-center gap-2 border-b border-white/15 px-4 py-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="ml-3 truncate font-mono text-[11px] text-white/80">staffscout.swarnimmandal.me</span>
-                <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
-                  Sample data
-                </span>
-              </div>
-              <div className="relative aspect-[16/10]">
-                <Image
-                  src="/home/staffscout.jpg"
-                  alt="StaffScout landing page with the iMessage agent and venue dashboard"
-                  fill
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="object-cover object-top"
-                />
-              </div>
-            </a>
-          </FadeIn>
+          <Sequence className="min-w-0">
+            <Step i={2}>
+              <a
+                href={withUtm(STAFFSCOUT_URL, "services")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`block overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] ${cards.lift} ${zoomHost}`}
+              >
+                <div className="flex items-center gap-2 border-b border-white/15 px-4 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="ml-3 truncate font-mono text-[11px] text-white/80">staffscout.swarnimmandal.me</span>
+                  <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                    Sample data
+                  </span>
+                </div>
+                <div className="relative aspect-[16/10]">
+                  <Shot i={3}>
+                    <Image
+                      src="/home/staffscout.jpg"
+                      alt="StaffScout landing page with the iMessage agent and venue dashboard"
+                      fill
+                      sizes="(min-width: 1024px) 560px, 100vw"
+                      className="object-cover object-top"
+                    />
+                  </Shot>
+                </div>
+              </a>
+            </Step>
+          </Sequence>
         </div>
       </section>
 
@@ -247,19 +266,21 @@ export default function Services() {
       <section data-bg={CREAM} className="py-28">
         <div className="mx-auto max-w-6xl px-6">
           <SectionHead eyebrow="03 / Process" lines={["How I", "work"]} />
-          <StaggerContainer className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {process.map((step, i) => (
-              <StaggerItem key={step.step} className="h-full">
-                <div
-                  className={`flex h-full min-h-[280px] flex-col rounded-[2rem] p-8 transition-transform duration-500 ease-out hover:-translate-y-2 ${CARD_TONES[i % CARD_TONES.length]}`}
-                >
-                  <span className="mb-auto font-mono text-sm opacity-60">{step.step}</span>
-                  <h3 className={`mb-3 mt-10 ${display} text-2xl`}>{step.title}</h3>
-                  <p className="text-sm leading-relaxed opacity-80">{step.desc}</p>
-                </div>
-              </StaggerItem>
+              <Sequence key={step.step}>
+                <Step i={i} className="h-full">
+                  <div
+                    className={`flex h-full min-h-[280px] flex-col rounded-[2rem] p-8 ${cards.lift} ${CARD_TONES[i % CARD_TONES.length]}`}
+                  >
+                    <span className="mb-auto font-mono text-sm opacity-60">{step.step}</span>
+                    <h3 className={`mb-3 mt-10 ${display} text-2xl`}>{step.title}</h3>
+                    <p className="text-sm leading-relaxed opacity-80">{step.desc}</p>
+                  </div>
+                </Step>
+              </Sequence>
             ))}
-          </StaggerContainer>
+          </div>
         </div>
       </section>
 

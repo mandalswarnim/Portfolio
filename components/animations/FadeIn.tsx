@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
+import { distance, duration, ease } from "./tokens";
+import useReveal from "./useReveal";
+
 interface FadeInProps {
   children: ReactNode;
   delay?: number;
@@ -11,22 +14,16 @@ interface FadeInProps {
 }
 
 export default function FadeIn({ children, delay = 0, direction = "up", className = "" }: FadeInProps) {
-  const directions = {
-    up: { y: 40, x: 0 },
-    down: { y: -40, x: 0 },
-    left: { y: 0, x: 40 },
-    right: { y: 0, x: -40 },
-  };
+  const reveal = useReveal();
+  const axis = direction === "up" || direction === "down" ? "y" : "x";
+  const offset = direction === "down" || direction === "right" ? -distance.reveal : distance.reveal;
 
   return (
     <motion.div
-      initial={{ opacity: 0, ...directions[direction] }}
-      whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{
-        duration: 0.6,
-        delay,
-        ease: [0.25, 0.4, 0.25, 1],
+      {...reveal}
+      variants={{
+        hidden: { opacity: 0, [axis]: offset },
+        visible: { opacity: 1, x: 0, y: 0, transition: { duration: duration.reveal, delay, ease } },
       }}
       className={className}
     >

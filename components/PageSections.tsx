@@ -1,4 +1,5 @@
-import Link from "next/link";
+import MagneticLink from "@/components/animate-ui/shared/MagneticLink";
+import RollingLabel from "@/components/animate-ui/shared/RollingLabel";
 import type { ReactNode } from "react";
 import FadeIn from "@/components/animations/FadeIn";
 import TextReveal from "@/components/animations/TextReveal";
@@ -15,13 +16,16 @@ export const CHARCOAL = "#1E1E1E";
 export const BLUE = "#2D5FA3";
 export const LIME = "#C9F27A";
 
-const btn =
-  "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0";
-export const btnAccent = `group ${btn} bg-accent text-charcoal hover:shadow-[0_10px_24px_-8px_rgba(201,242,122,0.8)]`;
-export const btnDark = `group ${btn} bg-charcoal text-white hover:bg-charcoal/85`;
-export const btnOutlineDark = `${btn} border border-charcoal/25 text-charcoal hover:border-charcoal`;
-export const btnOutlineLight = `${btn} border border-white/30 text-white hover:border-white`;
-export const arrow = <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>;
+const btn = "motion-cta motion-pill inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold";
+export const btnAccent = `group ${btn} bg-accent text-charcoal`;
+export const btnDark = `group ${btn} bg-charcoal text-white`;
+export const btnOutlineDark = `${btn} border border-charcoal/25 text-charcoal`;
+export const btnOutlineLight = `${btn} border border-white/30 text-white`;
+export const arrow = (
+  <span aria-hidden className="motion-arrow">
+    →
+  </span>
+);
 
 /** Card colourways for a row of cards on a cream chapter (cycle by index). */
 export const CARD_TONES = [
@@ -31,8 +35,7 @@ export const CARD_TONES = [
   "bg-charcoal text-white",
 ];
 /** Rounded white card that lifts on hover, as in the homepage "More work" grid. */
-export const cardLift =
-  "rounded-[2rem] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_24px_48px_-24px_rgba(30,30,30,0.35)]";
+export const cardLift = "motion-card rounded-[2rem]";
 
 export const display = "font-display uppercase leading-[0.95]";
 
@@ -127,9 +130,9 @@ export function CtaBand({ lines, text, children }: { lines: ReactNode[]; text: R
         <FadeIn>
           <p className="mb-10 max-w-xl text-lg text-white/80">{text}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className={btnAccent}>
-              Get in touch {arrow}
-            </Link>
+            <MagneticLink href="/contact" className={btnAccent}>
+              <RollingLabel>Get in touch</RollingLabel> {arrow}
+            </MagneticLink>
             {children}
           </div>
         </FadeIn>
