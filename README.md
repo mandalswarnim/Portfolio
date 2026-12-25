@@ -1,44 +1,41 @@
 # Swarnim Mandal — Portfolio
 
-Personal portfolio and professional site — **[swarnimmandal.me](https://swarnimmandal.me)**
+The code behind **[swarnimmandal.me](https://swarnimmandal.me)**: my projects, products and writing.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS, and Framer Motion. Deployed on Vercel.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS and Framer Motion. Deployed on Vercel.
 
 ## Pages
 
-| Route              | Description                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `/`                | Hero, expertise areas, selected projects, testimonials                                  |
-| `/about`           | Background, education, skills, experience                                               |
-| `/work`            | All projects                                                                            |
-| `/services`        | Services on offer (currently the AI Receptionist)                                       |
-| `/blog`            | Technical writing — hidden until `BLOG_ENABLED` is set in `lib/blog.ts`                 |
-| `/contact`         | Contact form and direct links                                                           |
-| `/uav`             | UAV predictive-maintenance dashboard (armory, mission, diagnostics, model lab)          |
-| `/ai-receptionist` | Sales landing page for the AI Receptionist product (Twilio + OpenAI call-answering app) |
+| Route              | What's there                                                              |
+| ------------------ | ------------------------------------------------------------------------- |
+| `/`                | Introduction, featured projects, expertise and testimonials               |
+| `/about`           | Background, education, skills and experience                              |
+| `/work`            | All projects                                                              |
+| `/services`        | Products: the AI Receptionist and StaffScout                              |
+| `/ai-receptionist` | AI Receptionist, with a call simulator you can try                        |
+| `/blog`            | Build stories, with an [RSS feed](https://swarnimmandal.me/blog/feed.xml) |
+| `/uav`             | UAV predictive-maintenance dashboard with 3D views and model results      |
+| `/contact`         | Contact form                                                              |
 
-## Running locally
+## Run it locally
+
+You need Node 24.
 
 ```bash
 npm install
 npm run dev
-# open http://localhost:3000
 ```
 
-## Project structure
+Then open http://localhost:3000. The site works without any environment variables; only sending contact emails needs them. See [.env.example](.env.example).
 
+## Check your changes
+
+```bash
+npm run check
 ```
-app/           # Next.js App Router pages
-components/    # Header, Footer, animation wrappers (FadeIn, Stagger*), uav/ dashboard
-lib/           # blog.ts — blog post data · uav/ — dashboard state + data fetchers
-public/        # Static assets (uav/data/ baked model artifacts)
-```
 
-## Scripts
+This runs linting, formatting, types, tests and a production build.
 
-| Command         | Description            |
-| --------------- | ---------------------- |
-| `npm run dev`   | Start dev server       |
-| `npm run build` | Production build       |
-| `npm start`     | Serve production build |
-| `npm run lint`  | Run ESLint             |
+## Find your way around
+
+[AGENTS.md](AGENTS.md) maps the codebase, explains common tasks and links to the detailed docs in [docs/](docs). It is written for coding agents and works just as well for people.
