@@ -1,29 +1,26 @@
-// Single source of truth for UAV dashboard colors used outside Tailwind
-// (canvas 2D, Three.js materials, recharts props). Keep in sync with
-// tailwind.config.js theme tokens.
+import { colors } from "@/lib/theme";
+
+// UAV dashboard colours used outside Tailwind (canvas 2D, Three.js materials,
+// recharts props), with status keys matching the asset status values.
 
 export const palette = {
-  background: "#FAF8F4",
-  foreground: "#1C1612",
-  surface: "#F0EBE3",
-  divider: "#E2D9CE",
-  primary: "#2D5FA3",
-  muted: "#6B6259",
-  subtle: "#736960",
+  ...colors,
   status: {
-    NOMINAL: "#4A7C59",
-    WARNING: "#A8741A",
-    CRITICAL: "#A63D2F",
+    NOMINAL: colors.status.nominal,
+    WARNING: colors.status.warning,
+    CRITICAL: colors.status.critical,
   },
 } as const;
 
+/** hex (#RRGGBB) → [r, g, b], for canvas colour maths */
+export const toRgb = (hex: string): [number, number, number] => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+
 /** hex (#RRGGBB) → rgba() string, for canvas/Three.js code */
-export const withAlpha = (hex: string, alpha: number) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-};
+export const withAlpha = (hex: string, alpha: number) => `rgba(${toRgb(hex).join(",")},${alpha})`;
 
 export const chart = {
   series: palette.primary,

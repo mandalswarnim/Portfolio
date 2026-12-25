@@ -9,6 +9,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 import { isDark, useChapterBg } from "@/components/home/chapterStore";
 import { duration, ease, spring, stagger, useReducedMotion } from "@/components/animations/motion";
 import RollingLabel from "@/components/animate-ui/shared/RollingLabel";
+import { colors } from "@/lib/theme";
 
 const navItems = [
   { name: "About", href: "/about" },
@@ -111,7 +112,7 @@ export default function Header() {
     <motion.header
       layoutRoot
       ref={header}
-      style={{ backgroundColor: chapterBg ?? "#FAF8F4" }}
+      style={{ backgroundColor: chapterBg ?? colors.background }}
       className={`fixed top-0 w-full z-50 border-b ${dark ? "border-white/10 text-white" : "border-foreground/10 text-foreground"}`}
     >
       <ScrollProgress />

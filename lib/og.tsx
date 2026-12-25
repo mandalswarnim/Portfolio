@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { colors } from "@/lib/theme";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -13,8 +14,8 @@ export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: 
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px 80px",
-        background: "#FAF8F4",
-        color: "#1C1612",
+        background: colors.background,
+        color: colors.foreground,
         fontFamily: "serif",
       }}
     >
@@ -23,7 +24,7 @@ export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: 
           fontSize: 26,
           letterSpacing: 4,
           textTransform: "uppercase",
-          color: "#2D5FA3",
+          color: colors.primary,
           fontFamily: "sans-serif",
         }}
       >
@@ -31,7 +32,7 @@ export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: 
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>{title}</div>
-        <div style={{ fontSize: 32, color: "#6B6259", fontFamily: "sans-serif" }}>{subtitle}</div>
+        <div style={{ fontSize: 32, color: colors.muted, fontFamily: "sans-serif" }}>{subtitle}</div>
       </div>
       <div
         style={{
@@ -40,7 +41,7 @@ export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: 
           fontSize: 24,
           color: "#9B9088",
           fontFamily: "sans-serif",
-          borderTop: "2px solid #E2D9CE",
+          borderTop: `2px solid ${colors.divider}`,
           paddingTop: 28,
         }}
       >

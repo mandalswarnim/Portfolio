@@ -5,6 +5,7 @@ import Image from "next/image";
 import styles from "@/components/animate-ui/editorial/travel.module.css";
 import HeroPortrait from "@/components/HeroPortrait";
 import { useChapter } from "@/components/home/Chapters";
+import { colors } from "@/lib/theme";
 
 /**
  * Desktop centrepiece that stays on screen through the hero and project
@@ -16,9 +17,9 @@ import { useChapter } from "@/components/home/Chapters";
 export type Screen = { src: string; url: string; alt: string; note?: string }; // note: small tag in the URL bar, e.g. "Sample data"
 
 const PLATES: [string, string][] = [
-  ["#2D5FA3", "#C9F27A"],
-  ["#C9F27A", "#2D5FA3"],
-  ["#FAF8F4", "#1E1E1E"],
+  [colors.primary, colors.accent],
+  [colors.accent, colors.primary],
+  [colors.background, colors.charcoal],
 ];
 // [x, y, rotate] for the two plates, per chapter.
 const POSES: [number, number, number][][] = [

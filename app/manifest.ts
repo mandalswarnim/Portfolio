@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { colors } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "AI / software engineer in London building voice agents, predictive models and full-stack apps",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF8F4",
-    theme_color: "#2D5FA3",
+    background_color: colors.background,
+    theme_color: colors.primary,
     icons: [
       {
         src: "/icon-192.png",

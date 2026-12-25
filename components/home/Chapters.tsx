@@ -2,6 +2,7 @@
 
 import { createContext, ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { setChapterBg } from "@/components/home/chapterStore";
+import { colors } from "@/lib/theme";
 
 /**
  * Homepage colour chapters. Any descendant with `data-bg="#hex"` becomes a
@@ -19,7 +20,7 @@ import { setChapterBg } from "@/components/home/chapterStore";
  */
 
 type Chapter = { bg: string; card: number };
-const ChapterContext = createContext<Chapter>({ bg: "#FAF8F4", card: 0 });
+const ChapterContext = createContext<Chapter>({ bg: colors.background, card: 0 });
 export const useChapter = () => useContext(ChapterContext);
 
 /** Shortest time between two colour changes, so racing past several chapters doesn't strobe. */
