@@ -5,6 +5,7 @@ import { useDash } from "@/lib/uav/store";
 import StatusBadge from "@/components/uav/StatusBadge";
 import MaintenanceReadout from "@/components/uav/diagnostics/MaintenanceReadout";
 import AttentionHeatmap from "@/components/uav/diagnostics/AttentionHeatmap";
+import { panel, panelLabel } from "@/components/uav/styles";
 
 const WireframeView = dynamic(() => import("@/components/uav/diagnostics/WireframeView"), { ssr: false });
 
@@ -33,9 +34,7 @@ export default function DiagnosticsPage() {
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-6 py-8 lg:grid-cols-[220px_1fr_360px]">
       {/* Asset picker */}
       <aside className="flex flex-col rounded-2xl border border-divider bg-surface lg:max-h-[640px]">
-        <div className="border-b border-divider px-4 py-3 text-xs font-semibold uppercase tracking-wider text-primary">
-          Subject
-        </div>
+        <div className={`border-b border-divider px-4 py-3 ${panelLabel}`}>Subject</div>
         <div className="max-h-[280px] flex-1 overflow-y-auto lg:max-h-none">
           {assets.map((a) => (
             <button
@@ -61,9 +60,7 @@ export default function DiagnosticsPage() {
       {/* Center column: 3D wireframe + attention heatmap stacked */}
       <section className="flex flex-col gap-4">
         <div className="relative h-[320px] overflow-hidden rounded-2xl border border-divider bg-surface lg:h-[400px]">
-          <div className="absolute left-4 top-3 z-10 text-xs font-semibold uppercase tracking-wider text-primary">
-            Digital Twin · Wireframe · XAI Overlay
-          </div>
+          <div className={`absolute left-4 top-3 z-10 ${panelLabel}`}>Digital Twin · Wireframe · XAI Overlay</div>
           <div className="absolute right-4 top-3 z-10 flex gap-3 text-[10px] font-medium uppercase tracking-wider">
             <span className="text-status-nominal">● Healthy</span>
             <span className="text-status-critical">● Anomaly</span>
@@ -71,11 +68,9 @@ export default function DiagnosticsPage() {
           <WireframeView asset={assetForView} />
         </div>
 
-        <div className="rounded-2xl border border-divider bg-surface p-4">
+        <div className={panel}>
           <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Self-Attention (Transformer) · Time × Time
-            </span>
+            <span className={panelLabel}>Self-Attention (Transformer) · Time × Time</span>
             <span className="text-xs text-subtle">
               {detail?.attention_2d ? `T = ${detail.attention_2d.length}` : ""}
             </span>

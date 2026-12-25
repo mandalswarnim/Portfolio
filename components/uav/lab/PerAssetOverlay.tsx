@@ -5,6 +5,7 @@ import { fetchAsset, type AssetDetail } from "@/lib/uav/api";
 import { useDash } from "@/lib/uav/store";
 import type { Asset } from "@/lib/uav/assets";
 import { palette, chart } from "@/lib/uav/palette";
+import { panel, panelLabel } from "@/components/uav/styles";
 
 const ARCH_COLORS: Record<string, string> = {
   lstm: palette.primary,
@@ -29,16 +30,14 @@ export default function PerAssetOverlay() {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-[260px_1fr]">
       <div className="rounded-2xl border border-divider bg-surface p-3">
-        <div className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-primary">Pick Asset</div>
+        <div className={`mb-2 px-1 ${panelLabel}`}>Pick Asset</div>
         <Section title="C-MAPSS" items={cmapssAssets} selectedId={selectedId} onPick={select} />
         <Section title="UAV-Synth" items={uavAssets} selectedId={selectedId} onPick={select} />
       </div>
 
-      <div className="rounded-2xl border border-divider bg-surface p-4">
+      <div className={panel}>
         <div className="mb-2 flex items-baseline justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Per-Architecture Prediction
-          </span>
+          <span className={panelLabel}>Per-Architecture Prediction</span>
           <span className="text-xs text-subtle">{detail ? `${detail.name} (${detail.id})` : "—"}</span>
         </div>
         <div className="h-[260px]">

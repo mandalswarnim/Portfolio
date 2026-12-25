@@ -2,6 +2,7 @@
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import type { ResultRow } from "@/lib/uav/api";
 import { palette, chart } from "@/lib/uav/palette";
+import { panel, panelLabel } from "@/components/uav/styles";
 
 const ARCH_COLORS: Record<string, string> = {
   lstm: palette.primary,
@@ -31,10 +32,8 @@ export default function TrainingCurves({ rows }: Props) {
           return e;
         });
         return (
-          <div key={ds} className="rounded-2xl border border-divider bg-surface p-4">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
-              {ds.toUpperCase()} · Validation RMSE
-            </div>
+          <div key={ds} className={panel}>
+            <div className={`mb-2 ${panelLabel}`}>{ds.toUpperCase()} · Validation RMSE</div>
             <div className="h-[220px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={merged} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>

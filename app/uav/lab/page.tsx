@@ -4,6 +4,7 @@ import { fetchResults, type ResultRow } from "@/lib/uav/api";
 import ResultsTable from "@/components/uav/lab/ResultsTable";
 import TrainingCurves from "@/components/uav/lab/TrainingCurves";
 import PerAssetOverlay from "@/components/uav/lab/PerAssetOverlay";
+import { panel, panelLabel } from "@/components/uav/styles";
 
 export default function LabPage() {
   const [rows, setRows] = useState<ResultRow[] | null>(null);
@@ -18,7 +19,7 @@ export default function LabPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-6 py-8">
       <div className="rounded-2xl border border-divider bg-surface px-6 py-5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-primary">Model Lab</div>
+        <div className={panelLabel}>Model Lab</div>
         <h1 className="mt-1 font-serif text-3xl font-bold text-foreground">Architecture Comparison</h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
           LSTM, Transformer, and 1D-CNN trained on the NASA C-MAPSS turbofan benchmark (FD001–FD004) and on a
@@ -33,16 +34,12 @@ export default function LabPage() {
         </div>
       )}
 
-      {!rows && !err && (
-        <div className="rounded-2xl border border-divider bg-surface p-4 text-sm text-subtle">Loading…</div>
-      )}
+      {!rows && !err && <div className={`${panel} text-sm text-subtle`}>Loading…</div>}
 
       {rows && (
         <>
-          <section className="rounded-2xl border border-divider bg-surface p-4">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
-              Test Metrics · ★ = best RMSE per dataset
-            </div>
+          <section className={panel}>
+            <div className={`mb-2 ${panelLabel}`}>Test Metrics · ★ = best RMSE per dataset</div>
             <ResultsTable rows={rows} />
             <p className="mt-3 text-[11px] leading-relaxed text-subtle">
               C-MAPSS = NASA turbofan engine degradation, RMSE on piecewise-linear RUL (clip 125). Score = PHM 2008
