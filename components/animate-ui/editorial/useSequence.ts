@@ -33,8 +33,11 @@ if (typeof window !== "undefined") {
  * nothing already painted disappears on hydration or when the browser restores
  * a scroll position. State lives in a data attribute:
  * no React renders, and no per-frame work.
+ *
+ * With `amount` (0–1) it waits until that share of the element has scrolled in,
+ * instead of playing at the bottom edge.
  */
-export default function useSequence(ref: RefObject<HTMLElement | null>) {
+export default function useSequence(ref: RefObject<HTMLElement | null>, amount?: number) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !window.IntersectionObserver) return;
@@ -70,21 +73,37 @@ export default function useSequence(ref: RefObject<HTMLElement | null>) {
     const arm = () => {
       el.dataset.seq = "armed";
       // Everything above the viewport counts as seen, so a fast scroll never leaves a gap behind it.
+      const triggers = amount
+        ? [
+            inView(
+              el,
+              () => {
+                see();
+                return () => {
+                  seen = false;
+                };
+              },
+              { margin: "100000px 0px 0px 0px", amount },
+            ),
+          ]
+        : [
+            // Normally plays once it is properly on screen…
+            inView(el, see, { margin: "100000px 0px -10% 0px" }),
+            // …but if the page comes to rest with it at the very bottom edge, it plays there too.
+            inView(
+              el,
+              () => {
+                linger = setTimeout(see, LINGER);
+                return () => {
+                  clearTimeout(linger);
+                  seen = false;
+                };
+              },
+              { margin: "100000px 0px 0px 0px" },
+            ),
+          ];
       stops = [
-        // Normally plays once it is properly on screen…
-        inView(el, see, { margin: "100000px 0px -10% 0px" }),
-        // …but if the page comes to rest with it at the very bottom edge, it plays there too.
-        inView(
-          el,
-          () => {
-            linger = setTimeout(see, LINGER);
-            return () => {
-              clearTimeout(linger);
-              seen = false;
-            };
-          },
-          { margin: "100000px 0px 0px 0px" },
-        ),
+        ...triggers,
         // A frame later: after a jump, `seen` still describes the old scroll position.
         subscribeChapterBg(() => {
           cancelAnimationFrame(frame);
@@ -114,5 +133,5 @@ export default function useSequence(ref: RefObject<HTMLElement | null>) {
       stop();
       delete el.dataset.seq;
     };
-  }, [ref]);
+  }, [ref, amount]);
 }
