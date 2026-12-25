@@ -1,0 +1,42 @@
+.footer a {
+  position: relative;
+  display: inline-flex;
+}
+
+.footer a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.footer a:focus-visible {
+  color: #2d5fa3;
+}
+
+.footer a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover {
+    color: #2d5fa3;
+  }
+
+  .footer a:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer a {
+    transition: color var(--duration-micro) var(--ease-out);
+  }
+
+  .footer a::after {
+    transition: transform var(--duration-micro) var(--ease-out);
+  }
+}

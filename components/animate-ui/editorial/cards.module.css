@@ -1,0 +1,65 @@
+/* Card details shared by the rail, About, Services and Blog. Like the rest of this
+   folder it uses `translate`, so it never fights a `transform`. */
+
+/* Put on the card itself, inside its <Step>. */
+.lift:focus-within {
+  translate: 0 -4px;
+}
+
+/* Secondary content that fades in just after the <Step> it sits in (inherits its --i). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-seq="armed"] .after {
+    opacity: 0;
+  }
+  [data-seq="shown"] .after {
+    transition: opacity 500ms ease-out calc(var(--i, 0) * 70ms + 220ms);
+  }
+
+  /* Above-the-fold rows that fill in one by one from the first paint. */
+  .row {
+    animation: row 400ms ease-out calc(var(--i, 0) * 60ms + 420ms) backwards;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift:hover {
+    translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift:focus-within {
+    translate: none;
+  }
+}
+
+/* A card that is itself a link (with cardLift, which handles hover): focus lifts it
+   too, and its title answers both. */
+@media (prefers-reduced-motion: no-preference) {
+  .link:focus-visible {
+    translate: 0 -4px;
+  }
+}
+.link:focus-visible .title {
+  color: #2d5fa3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .title {
+    color: #2d5fa3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    transition: color 200ms ease-out;
+  }
+}
+
+@keyframes row {
+  from {
+    opacity: 0;
+  }
+}

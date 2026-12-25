@@ -1,6 +1,9 @@
 import Link from "next/link";
 import AthenaMark from "@/components/AthenaMark";
-import FadeIn from "@/components/animations/FadeIn";
+import StaggerContainer from "@/components/animations/StaggerContainer";
+import StaggerItem from "@/components/animations/StaggerItem";
+import SmartLink from "@/components/SmartLink";
+import styles from "@/components/animations/Footer.module.css";
 import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 
 const connectLinks = [
@@ -13,17 +16,17 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-divider bg-background">
-      <FadeIn className="max-w-6xl mx-auto px-6 py-14">
+    <footer className={`${styles.footer} border-t border-divider bg-background`}>
+      <StaggerContainer className="max-w-6xl mx-auto px-6 py-14">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
-          <div className="col-span-2 md:col-span-1">
+          <StaggerItem className="col-span-2 md:col-span-1">
             <div className="mb-4">
               <AthenaMark height={44} />
             </div>
             <p className="text-sm text-muted leading-relaxed max-w-[200px]">AI / software engineer based in London.</p>
-          </div>
+          </StaggerItem>
 
-          <div>
+          <StaggerItem>
             <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Navigate</h2>
             <ul className="space-y-3">
               {[
@@ -34,15 +37,15 @@ export default function Footer() {
                 { name: "Blog", href: "/blog" },
               ].map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-sm text-muted hover:text-foreground transition-colors">
+                  <Link href={item.href} className="text-sm text-muted">
                     {item.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </StaggerItem>
 
-          <div>
+          <StaggerItem>
             <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Expertise</h2>
             <ul className="space-y-3 text-sm text-muted">
               <li>AI Applications</li>
@@ -50,36 +53,38 @@ export default function Footer() {
               <li>Machine Learning</li>
               <li>Full-Stack Development</li>
             </ul>
-          </div>
+          </StaggerItem>
 
-          <div>
+          <StaggerItem>
             <h2 className="text-xs font-semibold uppercase tracking-widest text-subtle mb-5">Connect</h2>
             <ul className="space-y-3">
               {connectLinks.map((item) => (
                 <li key={item.name}>
-                  <a
-                    href={item.href}
-                    {...(item.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-                    className="text-sm text-muted hover:text-foreground transition-colors"
-                  >
+                  <SmartLink href={item.href} className="inline-flex items-center gap-1 text-sm text-muted">
                     {item.name}
-                  </a>
+                    {item.href.startsWith("http") ? (
+                      <span aria-hidden className="motion-external">
+                        ↗
+                      </span>
+                    ) : (
+                      <span aria-hidden className="motion-arrow">
+                        →
+                      </span>
+                    )}
+                  </SmartLink>
                 </li>
               ))}
             </ul>
-          </div>
+          </StaggerItem>
         </div>
 
-        <div className="border-t border-divider pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <StaggerItem className="border-t border-divider pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-sm text-subtle">
-            © {year} Swarnim Mandal. All rights reserved. ·{" "}
-            <Link href="/privacy" className="hover:text-foreground transition-colors">
-              Privacy
-            </Link>
+            © {year} Swarnim Mandal. All rights reserved. · <Link href="/privacy">Privacy</Link>
           </p>
           <p className="text-sm text-subtle">London, United Kingdom</p>
-        </div>
-      </FadeIn>
+        </StaggerItem>
+      </StaggerContainer>
     </footer>
   );
 }

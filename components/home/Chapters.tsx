@@ -1,12 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { setChapterBg } from "@/components/home/chapterStore";
 
 /**
  * Homepage colour chapters. Any descendant with `data-bg="#hex"` becomes a
- * chapter: when it crosses the middle of the viewport, the page background
+ * chapter: while it holds the middle of the viewport, the page background
  * eases to its colour, and its optional `data-card` index is published so
  * the travelling card can follow along.
  *
@@ -14,91 +13,145 @@ import { setChapterBg } from "@/components/home/chapterStore";
  * not the current page background are faded out (see `[data-chapters-ready]`
  * in globals.css) and fade in with the background instead of showing, say,
  * white text on cream.
+ *
+ * The active chapter is always worked out from where things are now, never
+ * from which events happened to fire, so any jump ends on the right one.
  */
 
 type Chapter = { bg: string; card: number };
 const ChapterContext = createContext<Chapter>({ bg: "#FAF8F4", card: 0 });
 export const useChapter = () => useContext(ChapterContext);
 
+/** Shortest time between two colour changes, so racing past several chapters doesn't strobe. */
+const MIN_HOLD = 200;
+
+/** The chapter on the middle line, or the closest one (the line can fall in the footer). */
+function chapterAtMiddle(els: HTMLElement[]) {
+  const view = window.innerHeight;
+  const middle = view / 2;
+  const boxes = els.map((el) => el.getBoundingClientRect());
+
+  // On tall screens the last chapter can stop short of the middle line, so
+  // reaching the end of the page selects it.
+  const end = document.documentElement.scrollHeight - view;
+  const last = els.length - 1;
+  if (window.scrollY > 0 && window.scrollY >= end - 2 && boxes[last].top > middle) return last;
+
+  const gaps = boxes.map((b) => Math.max(b.top - middle, middle - b.bottom, 0));
+  return gaps.indexOf(Math.min(...gaps));
+}
+
 export default function Chapters({ children, initial }: { children: ReactNode; initial: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState<Chapter>({ bg: initial, card: 0 });
-  // Set once a chapter has been observed, so nothing is hidden before then.
-  const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    const els = ref.current!.querySelectorAll<HTMLElement>("[data-bg]");
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          setReady(true);
-          setChapter((prev) => ({
-            bg: el.dataset.bg!,
-            card: el.dataset.card !== undefined ? Number(el.dataset.card) : prev.card,
-          }));
-        }
-      },
-      // A one-pixel line across the middle of the screen.
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-
-    // On tall screens the last chapter can stop short of the middle line, so
-    // reaching the end of the page selects it.
-    const last = els[els.length - 1];
-    const onScroll = () => {
-      if (!last || window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return;
-      if (last.getBoundingClientRect().top > window.innerHeight / 2) {
-        setReady(true);
-        setChapter((prev) => ({ ...prev, bg: last.dataset.bg! }));
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // Keyboard focus can land in a chapter before it reaches the middle line;
-    // switch to its colour so its text never sits on the wrong background.
+  // A layout effect, so the colour is known before any reveal inside decides
+  // whether to play, and the page being left clears its colour before this sets one.
+  useLayoutEffect(() => {
     const root = ref.current!;
-    const onFocus = (e: FocusEvent) => {
-      const el = (e.target as Element).closest<HTMLElement>("[data-bg]");
-      if (!el) return;
-      setReady(true);
-      setChapter((prev) => ({
-        bg: el.dataset.bg!,
-        card: el.dataset.card !== undefined ? Number(el.dataset.card) : prev.card,
-      }));
+    let current: Chapter | undefined;
+    let changedAt = -Infinity;
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let focused: Element | null = null;
+
+    const update = () => {
+      const els = [...root.querySelectorAll<HTMLElement>("[data-bg]")];
+      if (!els.length) return;
+
+      let index = -1;
+      if (focused) {
+        const box = focused.getBoundingClientRect();
+        const home = focused.closest<HTMLElement>("[data-bg]");
+        if (home && box.bottom > 0 && box.top < window.innerHeight) index = els.indexOf(home);
+      }
+      if (index < 0) index = chapterAtMiddle(els);
+
+      const bg = els[index].dataset.bg!;
+      // A chapter without a card keeps the last one before it.
+      const card = Number(els.slice(0, index + 1).findLast((el) => el.dataset.card !== undefined)?.dataset.card ?? 0);
+
+      if (current?.bg !== bg || current.card !== card) {
+        const wait = changedAt + MIN_HOLD - performance.now();
+        if (wait > 0) {
+          clearTimeout(timer);
+          timer = setTimeout(update, wait);
+          return;
+        }
+        if (current) {
+          changedAt = performance.now();
+          root.style.backgroundColor = bg;
+        } else {
+          // Loading part-way down the page: start on the colour, don't travel to it.
+          root.style.transition = "none";
+          root.style.backgroundColor = bg;
+          void getComputedStyle(root).backgroundColor;
+          root.style.transition = "";
+        }
+        current = { bg, card };
+        // Written here rather than rendered, so text, background and the fixed header change in one frame.
+        setChapterBg(bg);
+        setChapter((prev) => (prev.bg === bg && prev.card === card ? prev : { bg, card }));
+      }
+      els.forEach((el) => el.toggleAttribute("data-on", el.dataset.bg === bg));
+      root.toggleAttribute("data-chapters-ready", true);
     };
-    root.addEventListener("focusin", onFocus);
+    const schedule = () => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    // Keyboard focus can sit in a chapter that never reaches the middle line.
+    // While it is on screen its chapter wins, until the visitor scrolls by hand.
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as Element;
+      focused = target.matches(":focus-visible") ? target : null;
+      schedule();
+    };
+    const release = () => {
+      if (!focused) return;
+      focused = null;
+      schedule();
+    };
+
+    update();
+    const passive = { passive: true };
+    // Images, fonts and disclosures move chapters without any scrolling.
+    const ro = new ResizeObserver(schedule);
+    ro.observe(root);
+    window.addEventListener("scroll", schedule, passive);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("wheel", release, passive);
+    window.addEventListener("touchmove", release, passive);
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", release);
     return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      root.removeEventListener("focusin", onFocus);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      ro.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusout", release);
+      setChapterBg(null);
     };
   }, []);
 
-  // Mark the chapters that match the page background as readable.
-  useEffect(() => {
-    ref.current!.querySelectorAll<HTMLElement>("[data-bg]").forEach((el) => {
-      el.toggleAttribute("data-on", el.dataset.bg === chapter.bg);
-    });
-  }, [chapter.bg]);
-
-  // Let the fixed header follow the chapter colour.
-  useEffect(() => setChapterBg(chapter.bg), [chapter.bg]);
-  useEffect(() => () => setChapterBg(null), []);
-
   return (
     <ChapterContext.Provider value={chapter}>
-      <motion.div
+      {/* A CSS transition picks up from the colour on screen when a chapter change is reversed half-way,
+          and follows the reduced-motion preference live. The fast start keeps up with the header, which swaps at once. */}
+      <div
         ref={ref}
-        data-chapters-ready={ready ? "" : undefined}
-        initial={false}
-        animate={{ backgroundColor: chapter.bg }}
-        transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+        style={{ backgroundColor: initial }}
+        className="overflow-x-clip motion-safe:transition-[background-color] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         {children}
-      </motion.div>
+      </div>
     </ChapterContext.Provider>
   );
 }

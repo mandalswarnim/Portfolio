@@ -1,0 +1,17 @@
+.line {
+  display: block;
+}
+
+/* Start on first paint, so hydration never restarts a visible headline. */
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: rise var(--duration-headline) var(--ease-out) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+}

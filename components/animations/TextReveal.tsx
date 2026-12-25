@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { stagger as lineStagger } from "./tokens";
+import styles from "./TextReveal.module.css";
 import { ReactNode } from "react";
 
 interface TextRevealProps {
@@ -20,25 +21,16 @@ export default function TextReveal({
   lines,
   className = "",
   delay = 0,
-  stagger = 0.12,
+  stagger = lineStagger,
   as: Tag = "h1",
 }: TextRevealProps) {
   return (
     <Tag className={className}>
       {lines.map((line, i) => (
         <span key={i} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-          <motion.span
-            className="block"
-            initial={{ y: "110%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            transition={{
-              duration: 0.8,
-              delay: delay + i * stagger,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
+          <span className={styles.line} style={{ animationDelay: `${delay + i * stagger}s` }}>
             {line}
-          </motion.span>
+          </span>
         </span>
       ))}
     </Tag>

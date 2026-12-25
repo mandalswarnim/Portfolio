@@ -13,17 +13,17 @@ export function setChapterBg(bg: string | null) {
   listeners.forEach((l) => l());
 }
 
-function subscribe(l: () => void) {
+/** Read or watch the colour outside React (see animate-ui/editorial/useSequence). */
+export const getChapterBg = () => current;
+export function subscribeChapterBg(l: () => void) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  return () => {
+    listeners.delete(l);
+  };
 }
 
 export function useChapterBg() {
-  return useSyncExternalStore(
-    subscribe,
-    () => current,
-    () => null,
-  );
+  return useSyncExternalStore(subscribeChapterBg, getChapterBg, () => null);
 }
 
 /** True when a #rrggbb colour needs light text on top of it. */

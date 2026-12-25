@@ -63,3 +63,64 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #9b9088;
 }
+
+/* Chapter colours normally come from the viewport observer. */
+@media (scripting: none) {
+  /* Keep the poster visible when the canvas renderer cannot start. */
+  video[poster="/hero/portrait-start.jpg"] {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-bg="#FAF8F4" i] {
+    background-color: #faf8f4;
+  }
+  [data-bg="#1E1E1E" i] {
+    background-color: #1e1e1e;
+  }
+  [data-bg="#2D5FA3" i] {
+    background-color: #2d5fa3;
+  }
+  [data-bg="#C9F27A" i] {
+    background-color: #c9f27a;
+  }
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  /* The in-view heading masks otherwise wait indefinitely for hydration. */
+  :is(h1, h2, h3) > .overflow-hidden > span {
+    transform: none !important;
+  }
+
+  /* Keep every item in the pinned expertise rail reachable by native scroll. */
+  section[data-bg]:has([role="region"][aria-label="What I do"]) {
+    height: auto;
+  }
+  [role="region"][aria-label="What I do"] {
+    overflow-x: auto;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Change the background in the same frame as the text, overriding the inline tween. */
+  [data-chapters-ready]:has([data-on][data-bg="#FAF8F4" i]) {
+    background-color: #faf8f4 !important;
+  }
+  [data-chapters-ready]:has([data-on][data-bg="#1E1E1E" i]) {
+    background-color: #1e1e1e !important;
+  }
+  [data-chapters-ready]:has([data-on][data-bg="#2D5FA3" i]) {
+    background-color: #2d5fa3 !important;
+  }
+  [data-chapters-ready]:has([data-on][data-bg="#C9F27A" i]) {
+    background-color: #c9f27a !important;
+  }
+  [data-chapters-ready] [data-bg] {
+    transition: none;
+  }
+}

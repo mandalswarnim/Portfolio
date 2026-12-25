@@ -7,7 +7,7 @@ import { BOOKING_URL } from "@/lib/site";
 export default function BookingButton({
   source,
   label = "Book a call",
-  className = "inline-flex items-center gap-1.5 border border-divider text-foreground text-sm font-medium px-6 py-3 rounded-full hover:border-foreground/40 transition-colors whitespace-nowrap",
+  className = "motion-cta motion-pill inline-flex items-center gap-1.5 border border-divider text-foreground text-sm font-medium px-6 py-3 rounded-full whitespace-nowrap",
 }: {
   source: string;
   label?: string;
@@ -23,7 +23,10 @@ export default function BookingButton({
       onClick={() => track("booking_clicked", { source })}
       className={className}
     >
-      {label} <span className="text-xs">↗</span>
+      {label}{" "}
+      <span aria-hidden className="motion-external text-xs">
+        ↗
+      </span>
     </a>
   );
 }
