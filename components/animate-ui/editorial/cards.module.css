@@ -45,11 +45,11 @@
   }
 }
 .link:focus-visible .title {
-  color: #2d5fa3;
+  color: theme("colors.primary");
 }
 @media (hover: hover) and (pointer: fine) {
   .link:hover .title {
-    color: #2d5fa3;
+    color: theme("colors.primary");
   }
 }
 @media (prefers-reduced-motion: no-preference) {

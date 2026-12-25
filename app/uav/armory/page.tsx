@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useDash } from "@/lib/uav/store";
 import StatusBadge from "@/components/uav/StatusBadge";
 import { palette } from "@/lib/uav/palette";
+import { panelLabel } from "@/components/uav/styles";
 
 const AssetCarousel = dynamic(() => import("@/components/uav/armory/AssetCarousel"), { ssr: false });
 
@@ -30,9 +31,7 @@ export default function ArmoryPage() {
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-6 py-8 lg:grid-cols-[280px_1fr_320px]">
       {/* Asset list */}
       <aside className="flex flex-col rounded-2xl border border-divider bg-surface lg:max-h-[600px]">
-        <div className="border-b border-divider px-4 py-3 text-xs font-semibold uppercase tracking-wider text-primary">
-          Fleet Roster · {assets.length}
-        </div>
+        <div className={`border-b border-divider px-4 py-3 ${panelLabel}`}>Fleet Roster · {assets.length}</div>
         <div className="max-h-[320px] flex-1 overflow-y-auto lg:max-h-none">
           {assets.map((a) => (
             <button
@@ -70,9 +69,7 @@ export default function ArmoryPage() {
 
       {/* 3D carousel */}
       <section className="relative overflow-hidden rounded-2xl border border-divider bg-surface">
-        <div className="absolute left-4 top-3 z-10 text-xs font-semibold uppercase tracking-wider text-primary">
-          Fleet Carousel · Drag to Rotate
-        </div>
+        <div className={`absolute left-4 top-3 z-10 ${panelLabel}`}>Fleet Carousel · Drag to Rotate</div>
         <div className="absolute right-4 top-3 z-10 flex gap-3 text-[10px] font-medium uppercase tracking-wider">
           <span className="text-status-nominal">● Nominal</span>
           <span className="text-status-warning">● Warning</span>
@@ -85,9 +82,7 @@ export default function ArmoryPage() {
 
       {/* Selected detail */}
       <aside className="flex flex-col rounded-2xl border border-divider bg-surface lg:max-h-[600px]">
-        <div className="border-b border-divider px-4 py-3 text-xs font-semibold uppercase tracking-wider text-primary">
-          Dossier
-        </div>
+        <div className={`border-b border-divider px-4 py-3 ${panelLabel}`}>Dossier</div>
         {!sel ? (
           <div className="p-4 text-sm text-subtle">Select an asset.</div>
         ) : (

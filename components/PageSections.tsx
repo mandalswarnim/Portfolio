@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import FadeIn from "@/components/animations/FadeIn";
 import TextReveal from "@/components/animations/TextReveal";
 import Reveal from "@/components/home/Reveal";
+import { colors } from "@/lib/theme";
 
 /**
  * The homepage design language, shared by every page: colour-chapter
@@ -11,10 +12,10 @@ import Reveal from "@/components/home/Reveal";
  * headlines, mono eyebrows and pill buttons.
  */
 
-export const CREAM = "#FAF8F4";
-export const CHARCOAL = "#1E1E1E";
-export const BLUE = "#2D5FA3";
-export const LIME = "#C9F27A";
+export const CREAM = colors.background;
+export const CHARCOAL = colors.charcoal;
+export const BLUE = colors.primary;
+export const LIME = colors.accent;
 
 const btn = "motion-cta motion-pill inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold";
 export const btnAccent = `group ${btn} bg-accent text-charcoal`;

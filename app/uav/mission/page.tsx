@@ -7,6 +7,7 @@ import HealthBar from "@/components/uav/mission/HealthBar";
 import LiveChart from "@/components/uav/mission/LiveChart";
 import StatusBadge from "@/components/uav/StatusBadge";
 import { chart } from "@/lib/uav/palette";
+import { panel, panelLabel } from "@/components/uav/styles";
 
 const Radar = dynamic(() => import("@/components/uav/mission/Radar"), { ssr: false });
 
@@ -22,9 +23,7 @@ export default function MissionPage() {
       {/* Left: radar + charts */}
       <section className="flex flex-col gap-4">
         <div className="relative h-[340px] overflow-hidden rounded-2xl border border-divider bg-surface lg:h-[420px]">
-          <div className="absolute left-4 top-3 z-10 text-xs font-semibold uppercase tracking-wider text-primary">
-            Tactical Radar · 360° Sweep
-          </div>
+          <div className={`absolute left-4 top-3 z-10 ${panelLabel}`}>Tactical Radar · 360° Sweep</div>
           <div className="absolute right-4 top-3 z-10 flex gap-3 text-[10px] font-medium uppercase tracking-wider">
             <span className="text-primary">● Ally</span>
             <span className="text-status-nominal">● Unknown</span>
@@ -47,8 +46,8 @@ export default function MissionPage() {
 
       {/* Right: status column */}
       <aside className="flex flex-col gap-4">
-        <div className="rounded-2xl border border-divider bg-surface p-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-primary">Active Asset</div>
+        <div className={panel}>
+          <div className={panelLabel}>Active Asset</div>
           {sel ? (
             <>
               <div className="mt-1 font-serif text-2xl font-bold text-foreground">{sel.name}</div>
@@ -64,12 +63,12 @@ export default function MissionPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-divider bg-surface p-4">
+        <div className={panel}>
           <HealthBar />
         </div>
 
-        <div className="rounded-2xl border border-divider bg-surface p-4">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">Live Telemetry Stream</div>
+        <div className={panel}>
+          <div className={`mb-2 ${panelLabel}`}>Live Telemetry Stream</div>
           <TelemetryPanel />
           <p className="mt-3 text-[11px] leading-relaxed text-subtle">
             Frames driven by a client-side flight envelope; Remaining Useful Life erodes through a heuristic degradation
@@ -77,8 +76,8 @@ export default function MissionPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-divider bg-surface p-4">
-          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">Mission Control</div>
+        <div className={panel}>
+          <div className={`mb-3 ${panelLabel}`}>Mission Control</div>
           <div className="flex flex-wrap gap-2">
             {!missionRunning ? (
               <button

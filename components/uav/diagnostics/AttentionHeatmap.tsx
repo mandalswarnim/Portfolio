@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
+import { palette, toRgb } from "@/lib/uav/palette";
 
 interface Props {
   /** (T, T) attention weights from the Transformer's last encoder layer */
@@ -78,7 +79,7 @@ export default function AttentionHeatmap({ matrix, height = 220 }: Props) {
 function ramp(v: number): string {
   const x = Math.max(0, Math.min(1, v));
   const stops: [number, number, number][] = [
-    [250, 248, 244], // #FAF8F4 background
+    toRgb(palette.background),
     [125, 163, 207], // mid blue
     [29, 63, 110], // deep navy
   ];

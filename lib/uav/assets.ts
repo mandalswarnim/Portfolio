@@ -1,4 +1,4 @@
-export type AssetClass = "UAV-RECON" | "UAV-STRIKE" | "UAV-SWARM" | "MISSILE-AGM" | "MISSILE-CRUISE";
+type AssetClass = "UAV-RECON" | "UAV-STRIKE" | "UAV-SWARM" | "MISSILE-AGM" | "MISSILE-CRUISE";
 
 export interface Asset {
   id: string;

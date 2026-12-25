@@ -110,16 +110,12 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
   return loadPosts().find((post) => post.slug === slug);
 }
 
-export function getCategories(): string[] {
-  return Array.from(new Set(loadPosts().map((post) => post.category)));
-}
-
 /**
  * Markdown body -> HTML string, ready for dangerouslySetInnerHTML.
  * Sanitised (GitHub schema): raw HTML such as <script> or on* handlers is stripped,
  * since the CSP allows inline scripts.
  */
-export function renderMarkdown(markdown: string): string {
+function renderMarkdown(markdown: string): string {
   const html = remark()
     .use(remarkGfm)
     .use(remarkHtml, { sanitize: true })
@@ -166,7 +162,7 @@ function withImageAttrs(html: string): string {
   });
 }
 
-export type PostBlock =
+type PostBlock =
   | { kind: "html"; html: string }
   | { kind: "youtube"; id: string; title: string; poster: string; start?: number; end?: number };
 

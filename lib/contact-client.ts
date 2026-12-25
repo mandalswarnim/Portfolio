@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export type EnquiryPayload = {
+type EnquiryPayload = {
   name: string;
   email: string;
   subject: string;
@@ -17,7 +17,7 @@ export const inputClass =
 export const labelClass = "block text-xs font-medium text-subtle uppercase tracking-wider mb-2";
 
 // Posts to /api/contact; throws an Error carrying a user-facing message.
-export async function submitEnquiry(payload: EnquiryPayload) {
+async function submitEnquiry(payload: EnquiryPayload) {
   const fallback = `Something went wrong — please email ${CONTACT_EMAIL}.`;
   let res: Response;
   try {

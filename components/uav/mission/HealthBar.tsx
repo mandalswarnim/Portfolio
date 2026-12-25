@@ -1,6 +1,7 @@
 "use client";
 import { useDash } from "@/lib/uav/store";
 import { palette } from "@/lib/uav/palette";
+import { panelLabel } from "@/components/uav/styles";
 
 export default function HealthBar() {
   const { current } = useDash();
@@ -11,7 +12,7 @@ export default function HealthBar() {
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-primary">Remaining Useful Life</span>
+        <span className={panelLabel}>Remaining Useful Life</span>
         <span style={{ color }} className="text-xs font-semibold">
           {label}
         </span>

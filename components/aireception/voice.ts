@@ -6,7 +6,7 @@
 //
 // The text here is what each clip says. Change a line → regenerate that clip.
 
-export const VOICE_LINES = {
+const VOICE_LINES = {
   "greet-dental": "Hello, thank you for calling Riverside Dental.",
   "greet-trades": "Hello, thank you for calling Hartley Plumbing.",
   "greet-salon": "Hello, thank you for calling Studio Nine Hair.",

@@ -1,5 +1,9 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
+import typography from "@tailwindcss/typography";
+import type { Config } from "tailwindcss";
+import type { PluginUtils } from "tailwindcss/types/config";
+import { colors } from "./lib/theme";
+
+export default {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -7,30 +11,15 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: {
-        background: "#FAF8F4",
-        foreground: "#1C1612",
-        surface: "#F0EBE3",
-        divider: "#E2D9CE",
-        primary: "#2D5FA3",
-        charcoal: "#1E1E1E",
-        accent: "#C9F27A",
-        muted: "#6B6259",
-        subtle: "#736960",
-        status: {
-          nominal: "#4A7C59",
-          warning: "#A8741A",
-          critical: "#A63D2F",
-        },
-      },
+      colors,
       fontFamily: {
         serif: ["var(--font-playfair)", "Georgia", "serif"],
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-archivo)", "Impact", "sans-serif"],
       },
       // Styling for rendered blog markdown (`prose` on app/blog/[slug]/page.tsx),
-      // mapped onto the design tokens above.
-      typography: ({ theme }) => ({
+      // mapped onto the design tokens in lib/theme.ts.
+      typography: ({ theme }: PluginUtils) => ({
         stone: {
           css: {
             "--tw-prose-body": theme("colors.foreground"),
@@ -75,5 +64,5 @@ module.exports = {
       }),
     },
   },
-  plugins: [require("@tailwindcss/typography")],
-};
+  plugins: [typography],
+} satisfies Config;
