@@ -12,7 +12,7 @@
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1px solid rgb(30 30 30 / 20%);
+  border: 1px solid theme("colors.charcoal / 20%");
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
@@ -22,8 +22,8 @@
   opacity: 1;
 }
 .card:focus-within .tag {
-  background-color: #f0ebe3;
-  color: #1e1e1e;
+  background-color: theme("colors.surface");
+  color: theme("colors.charcoal");
 }
 .project:has(a:focus-visible) .frame {
   border-color: rgb(255 255 255 / 28%);
@@ -34,8 +34,8 @@
     opacity: 1;
   }
   .card:hover .tag {
-    background-color: #f0ebe3;
-    color: #1e1e1e;
+    background-color: theme("colors.surface");
+    color: theme("colors.charcoal");
   }
   .frame:hover,
   .project:has(a:hover) .frame {

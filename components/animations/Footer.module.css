@@ -14,7 +14,7 @@
 }
 
 .footer a:focus-visible {
-  color: #2d5fa3;
+  color: theme("colors.primary");
 }
 
 .footer a:focus-visible::after {
@@ -23,7 +23,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .footer a:hover {
-    color: #2d5fa3;
+    color: theme("colors.primary");
   }
 
   .footer a:hover::after {

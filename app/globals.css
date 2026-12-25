@@ -11,8 +11,8 @@ html {
 }
 
 body {
-  background-color: #faf8f4;
-  color: #1c1612;
+  background-color: theme("colors.background");
+  color: theme("colors.foreground");
   font-family:
     var(--font-inter),
     -apple-system,
@@ -28,9 +28,9 @@ body {
 
 /* Two-tone focus ring that stays visible on cream, lime, blue and charcoal. */
 :focus-visible {
-  outline: 2px solid #2d5fa3;
+  outline: 2px solid theme("colors.primary");
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #faf8f4;
+  box-shadow: 0 0 0 2px theme("colors.background");
 }
 
 /* Colour chapters (components/home/Chapters.tsx): a chapter is readable only
@@ -43,8 +43,8 @@ body {
 }
 
 ::selection {
-  background: #2d5fa3;
-  color: #faf8f4;
+  background: theme("colors.primary");
+  color: theme("colors.background");
 }
 
 ::-webkit-scrollbar {
@@ -52,11 +52,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #faf8f4;
+  background: theme("colors.background");
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e2d9ce;
+  background: theme("colors.divider");
   border-radius: 3px;
 }
 
@@ -64,7 +64,8 @@ body {
   background: #9b9088;
 }
 
-/* Chapter colours normally come from the viewport observer. */
+/* Chapter colours normally come from the viewport observer. Selectors can't use
+   theme(), so the [data-bg] values here and below repeat lib/theme.ts. */
 @media (scripting: none) {
   /* Keep the poster visible when the canvas renderer cannot start. */
   video[poster="/hero/portrait-start.jpg"] {
@@ -73,16 +74,16 @@ body {
   }
 
   [data-bg="#FAF8F4" i] {
-    background-color: #faf8f4;
+    background-color: theme("colors.background");
   }
   [data-bg="#1E1E1E" i] {
-    background-color: #1e1e1e;
+    background-color: theme("colors.charcoal");
   }
   [data-bg="#2D5FA3" i] {
-    background-color: #2d5fa3;
+    background-color: theme("colors.primary");
   }
   [data-bg="#C9F27A" i] {
-    background-color: #c9f27a;
+    background-color: theme("colors.accent");
   }
 }
 
@@ -109,16 +110,16 @@ body {
 
   /* Change the background in the same frame as the text, overriding the inline tween. */
   [data-chapters-ready]:has([data-on][data-bg="#FAF8F4" i]) {
-    background-color: #faf8f4 !important;
+    background-color: theme("colors.background") !important;
   }
   [data-chapters-ready]:has([data-on][data-bg="#1E1E1E" i]) {
-    background-color: #1e1e1e !important;
+    background-color: theme("colors.charcoal") !important;
   }
   [data-chapters-ready]:has([data-on][data-bg="#2D5FA3" i]) {
-    background-color: #2d5fa3 !important;
+    background-color: theme("colors.primary") !important;
   }
   [data-chapters-ready]:has([data-on][data-bg="#C9F27A" i]) {
-    background-color: #c9f27a !important;
+    background-color: theme("colors.accent") !important;
   }
   [data-chapters-ready] [data-bg] {
     transition: none;
