@@ -32,7 +32,7 @@
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
     "three": "^0.184.0",
-    "zustand": "^5.0.14"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
