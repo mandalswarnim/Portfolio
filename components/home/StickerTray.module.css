@@ -1,0 +1,117 @@
+/* Sticker tray (StickerTray.tsx). Nothing here transitions: the drag physics
+   writes `transform` and two shadow opacities, and the reveal belongs to <Step>. */
+
+.tray {
+  position: relative;
+  height: 27rem;
+}
+
+/* The composition is drawn on a fixed board (375x432 on phones, 1152x400 from
+   tablets up). --u is one board pixel, so everything shrinks together. */
+.stage {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  max-width: 28rem;
+  container-type: size;
+}
+
+.anchor {
+  --u: min(100cqw / 375, 100cqh / 432);
+  --w: calc(var(--w-sm) * var(--u));
+  position: absolute;
+  left: var(--x-sm);
+  top: var(--y-sm);
+  width: var(--w);
+  aspect-ratio: var(--ratio);
+  margin-left: calc(var(--w) / -2);
+  margin-top: calc(var(--w) / var(--ratio) / -2);
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .tray {
+    height: 24rem;
+  }
+  .stage {
+    max-width: 72rem;
+  }
+  .anchor {
+    --u: min(100cqw / 1152, 100cqh / 400);
+    /* Tablets are short of width, so stickers grow and overlap more. */
+    --w: calc(var(--w-lg) * var(--u) * 1.2);
+    left: var(--x-lg);
+    top: var(--y-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .tray {
+    /* Fills what the heading and quotes leave of the screen. */
+    height: clamp(24rem, 100vh - 31.5rem, 36rem);
+  }
+  .anchor {
+    --w: calc(var(--w-lg) * var(--u));
+  }
+}
+
+.reveal,
+.sticker {
+  height: 100%;
+}
+
+.sticker {
+  position: relative;
+  border-radius: 0.75rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sticker:focus-visible {
+  outline-offset: 6px;
+}
+
+.image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Drawn once per image load; only its opacity ever changes. */
+.shadow {
+  position: absolute;
+}
+
+/* Rows that follow the visible shape, so clear corners neither grab nor block scrolling. */
+.hit {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.sticker[data-held] .hit,
+.sticker[data-held] {
+  cursor: grabbing;
+}
+
+/* A faded-out chapter is invisible: let the thumb scroll straight through it. */
+:global([data-chapters-ready] [data-bg]:not([data-on])) .hit {
+  pointer-events: none;
+}
+
+/* Own layer only while held or gliding. */
+.sticker[data-live] {
+  will-change: transform;
+}
+.sticker[data-live] .shadow {
+  will-change: opacity;
+}

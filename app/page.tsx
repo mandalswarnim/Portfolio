@@ -8,6 +8,7 @@ import HeroPortrait from "@/components/HeroPortrait";
 import Chapters from "@/components/home/Chapters";
 import ExpertiseRail from "@/components/home/ExpertiseRail";
 import Reveal from "@/components/home/Reveal";
+import StickerTray from "@/components/home/StickerTray";
 import TravelCard from "@/components/home/TravelCard";
 import TrackedLink from "@/components/TrackedLink";
 import { homeProjects } from "@/lib/projects";
@@ -328,7 +329,7 @@ export default function Home() {
       </section>
 
       {/* ── Testimonials ──────────────────────────────────── */}
-      <section data-bg={LIME} className="py-28">
+      <section data-bg={LIME} className="pb-14 pt-28">
         <div className="mx-auto max-w-6xl px-6">
           <Reveal
             lines={["Kind words"]}
@@ -350,6 +351,7 @@ export default function Home() {
             ))}
           </div>
         </div>
+        <StickerTray />
       </section>
 
       {/* ── CTA ───────────────────────────────────────────── */}
