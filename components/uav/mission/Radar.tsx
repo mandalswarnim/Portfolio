@@ -37,6 +37,7 @@ export default function Radar() {
     if (!cvs) return;
     const ctx = cvs.getContext("2d")!;
     let raf = 0;
+    let last = performance.now();
     const dpr = window.devicePixelRatio || 1;
 
     const resize = () => {
@@ -48,6 +49,10 @@ export default function Radar() {
     window.addEventListener("resize", resize);
 
     const render = () => {
+      // Elapsed time in 60fps frames, so the sweep runs at the same speed on faster screens.
+      const now = performance.now();
+      const step = Math.min(6, (now - last) / (1000 / 60));
+      last = now;
       const W = cvs.width,
         H = cvs.height;
       const cx = W / 2,
@@ -79,7 +84,7 @@ export default function Radar() {
       ctx.stroke();
 
       // Sweep
-      angleRef.current += 0.025;
+      angleRef.current += 0.025 * step;
       const a = angleRef.current;
       const grad = ctx.createConicGradient(a, cx, cy);
       grad.addColorStop(0, withAlpha(palette.primary, 0));
@@ -96,8 +101,8 @@ export default function Radar() {
       // Update + draw blips
       const blips = blipsRef.current;
       blips.forEach((b) => {
-        b.x += b.vx * 0.01;
-        b.y += b.vy * 0.01;
+        b.x += b.vx * 0.01 * step;
+        b.y += b.vy * 0.01 * step;
         if (Math.hypot(b.x, b.y) > 0.95) {
           b.vx *= -1;
           b.vy *= -1;

@@ -25,7 +25,9 @@ const SRC = "/hero/portrait";
 const PLAY_DELAY = 700; // ms, so the turn lands as the ASCII settles
 const RAMP = " .,:;-=+*cxoO0#%@"; // dark → bright
 const NOISE = "01<>/\\|{}[]#$%&*+=?";
-const FPS = 30;
+const FRAME = 1000 / 60; // ms between ASCII redraws while something is moving
+const SETTLED = 2.5; // s after the intro starts, when every cell has resolved
+const NOISE_FRAME = 1000 / 30; // ms the random glyphs hold, so they shimmer rather than buzz
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = (onChange: () => void) => {
@@ -82,6 +84,9 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
       cellH = 0;
     let reveal = new Float32Array(0);
     let rowShift = new Int8Array(0);
+    let scramble = new Uint8Array(0); // per cell: NOISE index + 1 while settling, 0 = blank
+    let flicker = new Uint8Array(0); // per cell: NOISE index + 1 on a stray glyph, 0 = none
+    let dirty = true; // the canvas needs a redraw even if nothing is moving
 
     let blocked = false; // autoplay refused
     // Lens state, eased toward the pointer target every frame.
@@ -112,9 +117,20 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
         }
       }
       rowShift = new Int8Array(rows);
+      scramble = new Uint8Array(cols * rows);
+      flicker = new Uint8Array(cols * rows);
+      dirty = true;
       if (!lens.x) {
         lens.x = lens.tx = W / 2;
         lens.y = lens.ty = H * 0.4;
+      }
+    };
+
+    const randomGlyph = () => 1 + ((Math.random() * NOISE.length) | 0);
+    const updateNoise = () => {
+      for (let k = 0; k < scramble.length; k++) {
+        scramble[k] = Math.random() < 0.6 ? randomGlyph() : 0;
+        flicker[k] = Math.random() < 0.004 ? randomGlyph() : 0;
       }
     };
 
@@ -143,9 +159,9 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
 
           if (t < at) {
             // Still scrambling: dim random glyphs just before the cell settles.
-            if (t > at - 0.45 && Math.random() < 0.6) {
+            if (t > at - 0.45 && scramble[k]) {
               ctx.fillStyle = "rgba(90,160,255,0.55)";
-              ctx.fillText(NOISE[(Math.random() * NOISE.length) | 0], x, yy);
+              ctx.fillText(NOISE[scramble[k] - 1], x, yy);
             }
             continue;
           }
@@ -158,9 +174,8 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
           const lum = Math.min(1, Math.pow(Math.max(0, raw - 0.015) * 1.6, 0.55));
           if (lum < 0.1) continue;
 
-          const flicker = Math.random() < 0.004;
-          const glyph = flicker
-            ? NOISE[(Math.random() * NOISE.length) | 0]
+          const glyph = flicker[k]
+            ? NOISE[flicker[k] - 1]
             : RAMP[Math.min(RAMP.length - 1, (lum * (RAMP.length - 1) + 0.5) | 0)];
           // Keep the source hue at glyph brightness, cooling toward electric
           // blue in the shadows.
@@ -199,7 +214,7 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
     // show the real footage, holds, then closes back to ASCII.
     let revealAt = -1;
     let pointer: { x: number; y: number } | null = null; // viewport coordinates
-    const updateLens = (t: number) => {
+    const updateLens = (t: number, dt: number) => {
       if (pointer) {
         // Measured every frame, so the lens stays under the cursor while the card drifts.
         const rect = stage.getBoundingClientRect();
@@ -212,10 +227,11 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
         lens.ty = H * 0.38;
         lens.tr = phase >= 0 && phase < 2.2 ? Math.max(W, H) * 0.8 : 0;
       }
-      const ease = canHover ? 0.12 : 0.06;
-      lens.x += (lens.tx - lens.x) * 0.16;
-      lens.y += (lens.ty - lens.y) * 0.16;
-      lens.r += (lens.tr - lens.r) * ease;
+      // Scaled by elapsed time, so the lens moves at the same speed on 60Hz and 120Hz screens.
+      const ease = (perFrame: number) => 1 - Math.pow(1 - perFrame, dt / FRAME);
+      lens.x += (lens.tx - lens.x) * ease(0.16);
+      lens.y += (lens.ty - lens.y) * ease(0.16);
+      lens.r += (lens.tr - lens.r) * ease(canHover ? 0.12 : 0.06);
       stage.style.setProperty("--lx", `${lens.x.toFixed(1)}px`);
       stage.style.setProperty("--ly", `${lens.y.toFixed(1)}px`);
       stage.style.setProperty("--lr", `${Math.max(0, lens.r).toFixed(1)}px`);
@@ -236,16 +252,30 @@ export default function HeroPortrait({ active = true }: { active?: boolean }) {
 
     let raf = 0;
     let visible = true;
-    let last = 0;
+    let lastFrame = 0; // every display frame
+    let lastDraw = 0; // ASCII redraws
+    let lastNoise = 0;
     let t0 = -1; // set when the intro starts; the card stays dark until then
     const clock = () => (t0 < 0 ? -1 : (performance.now() - t0) / 1000);
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const t = t0 < 0 ? -1 : (now - t0) / 1000;
-      updateLens(t);
-      if (now - last < 1000 / FPS) return;
-      last = now;
+      updateLens(t, Math.min(100, now - lastFrame));
+      lastFrame = now;
+      // The 1ms slack absorbs timer jitter, and stepping by FRAME (not to `now`) averages
+      // 60fps on screens whose refresh rate is not a multiple of 60.
+      const since = now - lastDraw;
+      if (since < FRAME - 1) return;
+      lastDraw = since > FRAME * 2 ? now : lastDraw + FRAME;
+      if (now - lastNoise >= NOISE_FRAME - 1) {
+        lastNoise = now;
+        updateNoise();
+        dirty = true;
+      }
       updateGlitch(t);
+      // Once settled only the noise changes, so frames that would be identical are skipped.
+      if (!dirty && video.paused && t > SETTLED) return;
+      dirty = false;
       drawAscii(t);
     };
 
