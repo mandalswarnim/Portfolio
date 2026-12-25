@@ -150,7 +150,17 @@ const HUMAN_RE =
 const NO_RE = /^(no|nope|nah|none|n\/a|personal|just me|myself|i'?d rather not|rather not|skip|not really)\b/i;
 const YES_RE = /^(y|yes|yeah|yep|yup|correct|that'?s (right|correct)|right|perfect|spot on|all good)\b/i;
 
-const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+/** Something is wrong with the read-back, even when the answer starts with "yes". */
+const hasProblem = (text: string) =>
+  /\b(wrong|incorrect|mistakes?|typo|(not|isn't)( (quite|all|entirely))? (right|correct))\b/i.test(
+    text.replace(/\b(nothing('s| is)?|not|no) (wrong|incorrect|mistakes?|typo)\b/gi, ""),
+  );
+
+/** Capitalise each word and names like O'Connor, but not endings like the "s" in Sarah's. */
+const titleCase = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/(^|[\s-]|'(?!(?:s|t|d|m|ll|re|ve)\b))([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
 
 const digitsOf = (s: string) => s.replace(/\D/g, "");
 
@@ -174,8 +184,16 @@ function inferUrgency(text: string): Urgency {
   if (/\b(urgent|emergency|asap|immediately|right away|painful|pain|leak|flood|no heating|no hot water)\b/.test(t))
     return "urgent";
   if (/\b(today|soon|this week|quickly|tomorrow)\b/.test(t)) return "high";
-  if (/\b(no rush|whenever|can wait|no hurry|next week|sometime)\b/.test(t)) return "low";
+  if (/\b(no rush|whenever|can (?:(?:definitely|probably|easily) )?wait|no hurry|next week|sometime)\b/.test(t))
+    return "low";
   return "medium";
+}
+
+/** The answer to "Is this urgent, or can it wait?", where "yes" alone means urgent but "yes, it can wait" doesn't. */
+function answeredUrgency(text: string): Urgency {
+  if (/\b(can't|cannot) wait\b/i.test(text)) return "urgent";
+  const urgency = inferUrgency(text);
+  return /^(yes|yeah|yep)\b/i.test(text) && urgency !== "low" ? "urgent" : urgency;
 }
 
 type Turn = {
@@ -190,7 +208,8 @@ type Turn = {
  * assistant says next and which fields were captured.
  */
 export function respond(step: Step, input: string, captured: Captured, company: string, bizVoice: string | null): Turn {
-  const text = input.trim();
+  // Phone keyboards type curly apostrophes; every pattern below expects straight ones.
+  const text = input.trim().replace(/[‘’]/g, "'");
 
   if (HUMAN_RE.test(text) && step !== "closing") {
     return {
@@ -310,12 +329,11 @@ export function respond(step: Step, input: string, captured: Captured, company: 
       };
     }
     case "urgency": {
-      const urgency = /^(yes|yeah|yep)\b/i.test(text) ? "urgent" : inferUrgency(text);
-      const update = { urgency };
+      const update = { urgency: answeredUrgency(text) };
       return { reply: confirmLine({ ...captured, ...update }), voice: CONFIRM_VOICE, next: "confirm", update };
     }
     case "confirm": {
-      if (YES_RE.test(text)) {
+      if (YES_RE.test(text) && !hasProblem(text)) {
         return { reply: closing(company), voice: closingVoice(bizVoice), next: "closing" };
       }
       return { reply: "Sorry about that — what's the correct number?", voice: ["wrong-number"], next: "phone" };
