@@ -5,6 +5,7 @@ The components in this folder are modified, site-specific adaptations of:
 
 - `primitives/texts/splitting` (line and word staggering) → `MaskLines`, `Words`
 - `primitives/effects/slide`, `fade` and `zoom`, with `hooks/use-is-in-view` → `Sequence`, `Step`, `Enter`
+- `primitives/effects/slide` (sideways, with a small turn) → `Slide`, used by `components/home/StickerTray`
 - `primitives/effects/image-zoom` → `Shot`
 - `primitives/animate/scroll-progress` → the progress line in `components/home/ExpertiseRail`
 - `primitives/effects/tilt` → `usePointerDrift` (translation only)

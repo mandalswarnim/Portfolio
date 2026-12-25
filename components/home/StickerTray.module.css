@@ -1,7 +1,8 @@
 /* Sticker tray (StickerTray.tsx). Nothing here transitions: the drag physics
-   writes `transform` and two shadow opacities, and the reveal belongs to <Step>. */
+   writes `transform` and two shadow opacities, and the entrance belongs to <Slide>. */
 
 .tray {
+  --reach: 70px; /* how far out the entrance starts */
   position: relative;
   height: 27rem;
 }
@@ -17,6 +18,7 @@
 }
 
 .anchor {
+  --from: var(--from-sm);
   --u: min(100cqw / 375, 100cqh / 432);
   --w: calc(var(--w-sm) * var(--u));
   position: absolute;
@@ -39,12 +41,14 @@
 
 @media (min-width: 768px) {
   .tray {
+    --reach: 100px;
     height: 24rem;
   }
   .stage {
     max-width: 72rem;
   }
   .anchor {
+    --from: var(--from-lg);
     --u: min(100cqw / 1152, 100cqh / 400);
     /* Tablets are short of width, so stickers grow and overlap more. */
     --w: calc(var(--w-lg) * var(--u) * 1.2);
@@ -55,6 +59,7 @@
 
 @media (min-width: 1024px) {
   .tray {
+    --reach: 140px;
     /* Fills what the heading and quotes leave of the screen. */
     height: clamp(24rem, 100vh - 31.5rem, 36rem);
   }
@@ -106,6 +111,21 @@
 /* A faded-out chapter is invisible: let the thumb scroll straight through it. */
 :global([data-chapters-ready] [data-bg]:not([data-on])) .hit {
   pointer-events: none;
+}
+
+/* Likewise while the stickers wait for their entrance. */
+[data-seq="armed"] .hit {
+  pointer-events: none;
+}
+
+/* The hint only fades, as the last stickers settle. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-seq="armed"] .hint {
+    opacity: 0;
+  }
+  [data-seq="shown"] .hint {
+    transition: opacity 400ms ease-out 700ms;
+  }
 }
 
 /* Own layer only while held or gliding. */

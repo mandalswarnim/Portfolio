@@ -22,7 +22,7 @@ import {
   useState,
 } from "react";
 import Sequence from "@/components/animate-ui/editorial/Sequence";
-import { Step } from "@/components/animate-ui/editorial/Step";
+import { Slide } from "@/components/animate-ui/editorial/Step";
 import { useReducedMotion } from "@/components/animations/motion";
 import { type Sticker, stickers } from "@/lib/stickers";
 import styles from "./StickerTray.module.css";
@@ -34,20 +34,26 @@ import styles from "./StickerTray.module.css";
  * is moving on screen, and every step is scaled by elapsed time.
  *
  * Three nested elements keep the jobs apart: `.anchor` is the resting place and
- * stacking order, <Step> is the scroll reveal, `.sticker` is the dragging.
+ * stacking order, <Slide> is the entrance, `.sticker` is the dragging.
  */
 
 /* ── Composition ─────────────────────────────────────────── */
 
 /** Centre in % of the board and width in board pixels (see the CSS module); `rotate` in degrees. */
-type Spot = { lg: [x: number, y: number, w: number]; sm: [x: number, y: number, w: number]; rotate: number };
+type Spot = {
+  lg: [x: number, y: number, w: number];
+  sm: [x: number, y: number, w: number];
+  rotate: number;
+  /** Entrance: side, place in the order, and extra degrees that unwind on arrival. Others come last, from their nearer side. */
+  enter?: { from: "left" | "right"; i: number; turn: number };
+};
 
 const spots: Record<string, Spot> = {
-  guitar: { lg: [16, 49, 345], sm: [27, 28, 190], rotate: -9 },
-  brain: { lg: [33.5, 61, 310], sm: [70, 20, 165], rotate: 5 },
-  elon: { lg: [53, 46, 265], sm: [27, 66, 150], rotate: -4 },
-  einstein: { lg: [70, 61, 225], sm: [58, 49, 125], rotate: 7 },
-  starship: { lg: [87, 49, 300], sm: [78, 70, 160], rotate: 6 },
+  guitar: { lg: [16, 49, 345], sm: [27, 28, 190], rotate: -9, enter: { from: "left", i: 2, turn: 5 } },
+  brain: { lg: [33.5, 61, 310], sm: [70, 20, 165], rotate: 5, enter: { from: "left", i: 1, turn: 7 } },
+  elon: { lg: [53, 46, 265], sm: [27, 66, 150], rotate: -4, enter: { from: "left", i: 0, turn: 6 } },
+  einstein: { lg: [70, 61, 225], sm: [58, 49, 125], rotate: 7, enter: { from: "right", i: 1, turn: 8 } },
+  starship: { lg: [87, 49, 300], sm: [78, 70, 160], rotate: 6, enter: { from: "right", i: 2, turn: 5 } },
 };
 /** Places for stickers added later, used in order. */
 const spare: Spot[] = [
@@ -59,6 +65,9 @@ const spare: Spot[] = [
 ];
 const extras = stickers.filter((s) => !spots[s.id]);
 const spotFor = (s: Sticker) => spots[s.id] ?? spare[extras.indexOf(s) % spare.length];
+
+/** -1 from the left, 1 from the right. */
+const sideOf = ({ enter }: Spot, x: number) => ((enter ? enter.from === "left" : x < 50) ? -1 : 1);
 
 /* ── Feel ────────────────────────────────────────────────── */
 
@@ -107,6 +116,9 @@ class Body {
   ];
   min: Vec = { x: 0, y: 0 };
   max: Vec = { x: 0, y: 0 };
+  /** Limits while held: the tray edges, or further out if it was caught there on its way in. */
+  holdMin: Vec = { x: 0, y: 0 };
+  holdMax: Vec = { x: 0, y: 0 };
   returning = { x: false, y: false };
   swing = 0;
   swingV = 0;
@@ -127,6 +139,32 @@ class Body {
     readonly angle: number,
     readonly out: Record<"x" | "y" | "rotate" | "scale" | "lift", MotionValue<number>>,
   ) {}
+
+  /** Caught during its entrance: take over exactly where <Slide> has it; the swing spring unwinds the turn. */
+  takeOver() {
+    this.holdMin = { ...this.min };
+    this.holdMax = { ...this.max };
+    const slide = this.el.parentElement!;
+    const { translate, rotate } = getComputedStyle(slide);
+    if (translate === "none" && rotate === "none") return false;
+    const [dx = 0, dy = 0] = translate.split(" ").map((v) => parseFloat(v) || 0);
+    const turn = parseFloat(rotate) || 0;
+    // <Slide> turns around the CSS resting place, which edge limits can leave a little off centre.
+    const [c, s] = [Math.cos(turn * RAD), Math.sin(turn * RAD)];
+    const [x, y] = [this.at.x - this.home.x, this.at.y - this.home.y];
+    this.at = { x: this.home.x + dx + x * c - y * s, y: this.home.y + dy + x * s + y * c };
+    this.swing += turn;
+    slide.style.transitionProperty = "opacity"; // any fade carries on
+    slide.style.translate = slide.style.rotate = "none";
+    this.allow(this.at);
+    return true;
+  }
+
+  /** Widens the limits for this hold, so a sticker caught beyond an edge isn't pushed off the pointer. */
+  allow({ x, y }: Vec) {
+    this.holdMin = { x: Math.min(this.holdMin.x, x), y: Math.min(this.holdMin.y, y) };
+    this.holdMax = { x: Math.max(this.holdMax.x, x), y: Math.max(this.holdMax.y, y) };
+  }
 
   /** Tray px the shape covers on each side of its centre. */
   extents(): Extents {
@@ -206,6 +244,7 @@ class Tray {
     if (b.mode === "held" || !b.size.w) return false;
     const box = tray.getBoundingClientRect();
     const scroll = { x: window.scrollX, y: window.scrollY };
+    const arriving = b.takeOver();
     this.lift(b);
     b.mode = "held";
     b.pointer = e.pointerId;
@@ -216,12 +255,17 @@ class Tray {
     b.p = { x: e.clientX + scroll.x - b.origin.x, y: e.clientY + scroll.y - b.origin.y };
     b.lastP = { ...b.p };
     b.trail = [{ t: e.timeStamp, ...b.p }];
-    const from = this.each(b, (at, min, max) =>
-      at < min ? min + ungive(at - min) : at > max ? max + ungive(at - max) : at,
+    const from = this.each(
+      b,
+      (at, min, max) => (at < min ? min + ungive(at - min) : at > max ? max + ungive(at - max) : at),
+      b.holdMin,
+      b.holdMax,
     );
     const [c, s] = [Math.cos(b.swing * RAD), Math.sin(b.swing * RAD)];
     const d = { x: b.p.x - from.x, y: b.p.y - from.y };
     b.grip = { x: (d.x * c + d.y * s) / b.scale, y: (d.y * c - d.x * s) / b.scale };
+    // Straightening up around the pointer moves the centre a little further.
+    if (arriving) b.allow({ x: b.p.x - b.grip.x * LIFT, y: b.p.y - b.grip.y * LIFT });
     b.el.toggleAttribute("data-held", true);
     this.wake(b);
     return true;
@@ -376,10 +420,11 @@ class Tray {
       x: b.p.x - (b.grip.x * c - b.grip.y * s),
       y: b.p.y - (b.grip.x * s + b.grip.y * c),
     };
-    b.at = this.each(b, (at, min, max) => {
+    const limit = (at: number, min: number, max: number) => {
       if (this.reduced) return clamp(at, min, max);
       return at < min ? min + give(at - min) : at > max ? max + give(at - max) : at;
-    });
+    };
+    b.at = this.each(b, limit, b.holdMin, b.holdMax);
   }
 
   glide(b: Body, h: number) {
@@ -400,8 +445,8 @@ class Tray {
     return Math.max(Math.abs(b.at.x - c.x), Math.abs(b.at.y - c.y));
   }
 
-  each(b: Body, f: (at: number, min: number, max: number) => number): Vec {
-    return { x: f(b.at.x, b.min.x, b.max.x), y: f(b.at.y, b.min.y, b.max.y) };
+  each(b: Body, f: (at: number, min: number, max: number) => number, min = b.min, max = b.max): Vec {
+    return { x: f(b.at.x, min.x, max.x), y: f(b.at.y, min.y, max.y) };
   }
 }
 
@@ -478,18 +523,9 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-function StickerItem({
-  sticker,
-  order,
-  tray,
-  hintId,
-}: {
-  sticker: Sticker;
-  order: number;
-  tray: Tray;
-  hintId: string;
-}) {
-  const { lg, sm, rotate: angle } = spotFor(sticker);
+function StickerItem({ sticker, tray, hintId }: { sticker: Sticker; tray: Tray; hintId: string }) {
+  const spot = spotFor(sticker);
+  const { lg, sm, rotate: angle, enter = { i: 2, turn: 6 } } = spot;
   const ratio = sticker.width / sticker.height;
   const imageId = useId();
   const anchor = useRef<HTMLDivElement>(null);
@@ -576,6 +612,8 @@ function StickerItem({
       style={
         {
           "--ratio": ratio,
+          "--from-sm": sideOf(spot, sm[0]),
+          "--from-lg": sideOf(spot, lg[0]),
           "--x-sm": `${sm[0]}%`,
           "--y-sm": `${sm[1]}%`,
           "--w-sm": sm[2],
@@ -585,7 +623,12 @@ function StickerItem({
         } as CSSProperties
       }
     >
-      <Step i={order} className={styles.reveal}>
+      <Slide
+        i={enter.i}
+        x="calc(var(--from) * var(--reach))"
+        turn={`calc(var(--from) * ${enter.turn}deg)`}
+        className={styles.reveal}
+      >
         <motion.div
           ref={el}
           className={styles.sticker}
@@ -635,7 +678,7 @@ function StickerItem({
             />
           ))}
         </motion.div>
-      </Step>
+      </Slide>
     </div>
   );
 }
@@ -666,9 +709,9 @@ export default function StickerTray() {
   if (!stickers.length) return null;
   return (
     <div ref={area} data-tray className={styles.tray}>
-      <Sequence className={styles.stage}>
-        {stickers.map((s, i) => (
-          <StickerItem key={s.id} sticker={s} order={i} tray={tray} hintId={hintId} />
+      <Sequence className={styles.stage} amount={0.25}>
+        {stickers.map((s) => (
+          <StickerItem key={s.id} sticker={s} tray={tray} hintId={hintId} />
         ))}
         <p aria-hidden className={`${styles.hint} font-mono text-[10px] uppercase tracking-[0.25em] text-charcoal/70`}>
           drag me

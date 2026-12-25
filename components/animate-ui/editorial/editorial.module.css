@@ -35,6 +35,11 @@
     opacity: 0;
     translate: 0 20px;
   }
+  [data-seq="armed"] .slide {
+    opacity: 0;
+    translate: var(--slide-x) 0;
+    rotate: var(--slide-turn);
+  }
   [data-seq="armed"] .mask {
     translate: 0 110%;
   }
@@ -52,6 +57,16 @@
   [data-seq="shown"] .step {
     transition-property: opacity, translate;
     transition-duration: 650ms;
+  }
+  [data-seq="shown"] .slide {
+    transition:
+      translate 850ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
+      rotate 850ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
+      opacity 400ms ease-out calc(var(--i, 0) * 90ms);
+  }
+  /* Keyboard focus never waits for the slide. */
+  [data-seq="shown"] .slide:focus-within {
+    transition: none;
   }
   [data-seq="shown"] .mask {
     transition-property: translate;

@@ -22,6 +22,35 @@ export function Step({
   );
 }
 
+/**
+ * Glides in sideways inside a <Sequence>, turning slightly as it lands. `x` (a
+ * CSS length, negative from the left) and `turn` (a CSS angle) are where it
+ * starts from; both may use custom properties, so CSS can vary them by screen
+ * size. Uses only `translate`, `rotate` and `opacity`: a `transform` belongs on a child.
+ */
+export function Slide({
+  i = 0,
+  x,
+  turn = "0deg",
+  className = "",
+  children,
+}: {
+  i?: number;
+  x: string;
+  turn?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`${styles.slide} ${className}`}
+      style={{ ...order(i), "--slide-x": x, "--slide-turn": turn } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Masked heading text for inside a <Sequence>, one entry per visual line. */
 export function MaskLines({ lines, i = 0 }: { lines: ReactNode[]; i?: number }) {
   return lines.map((line, n) => (
