@@ -19,7 +19,7 @@ export type Captured = {
   urgency?: Urgency;
 };
 
-export type Business = {
+type Business = {
   id: string;
   label: string;
   defaultName: string;
@@ -85,7 +85,7 @@ export function greeting(company: string) {
   );
 }
 
-export function closing(company: string) {
+function closing(company: string) {
   return `Thank you for calling ${company}. I've noted everything down and someone will be in touch with you shortly. Have a great day. Goodbye.`;
 }
 
@@ -155,7 +155,7 @@ const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (
 const digitsOf = (s: string) => s.replace(/\D/g, "");
 
 /** "07700 900123" → "0 7 7 0 0, 9 0 0, 1 2 3" — read back digit by digit, in the caller's grouping. */
-export function readBack(phone: string) {
+function readBack(phone: string) {
   const d = digitsOf(phone);
   const typed = phone
     .trim()
@@ -166,7 +166,7 @@ export function readBack(phone: string) {
   return groups.map((g) => g.split("").join(" ")).join(", ");
 }
 
-export function inferUrgency(text: string): Urgency {
+function inferUrgency(text: string): Urgency {
   // "not urgent" / "it's not an emergency" must not trip the urgent pattern below.
   const t = text
     .toLowerCase()
@@ -178,7 +178,7 @@ export function inferUrgency(text: string): Urgency {
   return "medium";
 }
 
-export type Turn = {
+type Turn = {
   reply: string;
   voice: Clip[];
   next: Step;
