@@ -117,6 +117,65 @@ describe("corrections", () => {
   });
 });
 
+describe("curly apostrophes, the iPhone keyboard default", () => {
+  it("accepts a confirmation", () => {
+    expect(call([...upToMessage, "A check-up", "No rush", "That’s right"]).step).toBe("closing");
+  });
+
+  it("accepts a declined email", () => {
+    const result = call([...upToMessage.slice(0, 3), "I’d rather not"]);
+    expect(result.step).toBe("message");
+    expect(result.captured.email).toBeNull();
+  });
+
+  it.each([
+    ["It’s Sarah", "Sarah"],
+    ["I’m James O’Connor", "James O'Connor"],
+  ])("takes the name from %j", (answer, name) => {
+    expect(call([answer]).captured.name).toBe(name);
+  });
+
+  it("hears that it isn’t urgent", () => {
+    expect(call([...upToMessage, "It isn’t urgent"]).step).toBe("urgency");
+    expect(call([...upToMessage, "A check-up", "It isn’t urgent"]).captured.urgency).toBe("low");
+  });
+});
+
+describe("confirmation", () => {
+  const upToConfirm = [...upToMessage, "A check-up", "No rush"];
+
+  it.each([
+    "Yes, but the number's wrong",
+    "Yes, but the number’s wrong",
+    "Yeah the number is incorrect",
+    "Yes, but that's not quite right",
+    "Yes, but there's a mistake in the number",
+  ])("asks for the number again on %j", (answer) => {
+    const result = call([...upToConfirm, answer]);
+    expect(result.step).toBe("phone");
+    expect(result.clips.at(-1)).toBe("wrong-number");
+  });
+
+  it.each(["Yes", "Yes, that's right", "Yes, nothing wrong there", "Yes, no mistakes", "Yes, but please call after 5"])(
+    "ends the call on %j",
+    (answer) => {
+      expect(call([...upToConfirm, answer]).step).toBe("closing");
+    },
+  );
+});
+
+describe("capital letters", () => {
+  it.each([
+    ["sarah's salon", "Sarah's Salon"],
+    ["SARAH’S SALON", "Sarah's Salon"],
+    ["you're gorgeous", "You're Gorgeous"],
+    ["o'connor & d'angelo", "O'Connor & D'Angelo"],
+    ["smith-jones lettings", "Smith-Jones Lettings"],
+  ])("writes the company %j as %j", (answer, company) => {
+    expect(call(["Sarah Johnson", answer]).captured.company).toBe(company);
+  });
+});
+
 describe("urgency", () => {
   it("skips the question when the message is already urgent", () => {
     const result = call([...upToMessage, "My boiler has a leak"]);
@@ -134,6 +193,12 @@ describe("urgency", () => {
     ["Today if possible", "high"],
     ["Not sure", "medium"],
     ["It's not urgent", "low"],
+    ["Yes", "urgent"],
+    ["Yes, today please", "urgent"],
+    ["Yes, it can wait", "low"],
+    ["Yes, it can probably wait", "low"],
+    ["Yes, no rush", "low"],
+    ["Yes, it can't wait until next week", "urgent"],
   ])("reads the answer %j as %s", (answer, urgency) => {
     expect(call([...upToMessage, "A check-up", answer]).captured.urgency).toBe(urgency);
   });
